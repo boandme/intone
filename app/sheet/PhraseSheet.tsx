@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
+import { playGuide } from "@/lib/audio";
 import type { Score } from "@/lib/compose";
 import { load, type State } from "@/lib/store";
 import { VOICE_PRESETS, noteName } from "@/lib/notes";
@@ -106,13 +107,16 @@ export default function PhraseSheet() {
             const s = scores[p.id];
             return (
               <article key={p.id} className="border-t-2 border-ink pt-3 break-inside-avoid">
-                <h3 className="text-2xl font-semibold">{p.text}</h3>
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h3 className="text-2xl font-semibold">{p.text}</h3>
+                  {typeof s === "object" && s && <button type="button" className="btn btn-ghost no-print !min-h-11 !py-1" onClick={() => playGuide(s, base, { mode: "sing", volume: st.settings.guideVolume, ticks: true, startIn: 0.2 })}>Hear it<span className="sr-only">: {p.text}</span></button>}
+                </div>
                 {typeof s === "string" ? <p className="mt-2 text-warn">{s}</p> : s ? <div className="mt-2"><Staff sheet={sheetFor(s, base)} title={p.text} /></div> : <p className="mt-2 text-muted">Writing the music…</p>}
               </article>
             );
           })}
         </div>
-        <p className="mt-8 text-[15px] text-muted">Written from the same melody the studio sings. The studio plays unstressed syllables a little shorter than a beat; the sheet writes every syllable as one beat and the held last syllable as two. A practice sheet, not a treatment plan: your speech therapist decides which phrases and which support step to use.</p>
+        <p className="mt-8 text-[15px] text-muted">Written from the same melody the studio sings. The studio plays unstressed syllables a little shorter than a beat; the sheet writes every syllable as one beat and the held last syllable as two, without bar lines or a time signature, since each phrase is sung as one line. &ldquo;Hear it&rdquo; plays the studio&apos;s guide voice at the chosen note and pace. A practice sheet, not a treatment plan: your speech therapist decides which phrases and which support step to use.</p>
       </section>
     </div>
   );
