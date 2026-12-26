@@ -106,7 +106,7 @@ export default function PhraseSheet() {
           {picked.map((p) => {
             const s = scores[p.id];
             return (
-              <article key={p.id} className="border-t-2 border-ink pt-3 break-inside-avoid">
+              <article key={p.id} className={`border-t-2 border-ink pt-3 break-inside-avoid ${typeof s === "object" && s && s.notes.length > 5 ? "md:col-span-2 print:col-span-2" : ""}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <h3 className="text-2xl font-semibold">{p.text}</h3>
                   {typeof s === "object" && s && <button type="button" className="btn btn-ghost no-print !min-h-11 !py-1" onClick={() => playGuide(s, base, { mode: "sing", volume: st.settings.guideVolume, ticks: true, startIn: 0.2 })}>Hear it<span className="sr-only">: {p.text}</span></button>}
