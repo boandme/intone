@@ -68,6 +68,14 @@ export default function Studio() {
   const timers = useRef<number[]>([]);
   const runRef = useRef(0);
   const padRef = useRef<HTMLButtonElement>(null);
+  const settingsRef = useRef<HTMLDetailsElement>(null);
+  const openStepPicker = () => {
+    const d = settingsRef.current; if (!d) return;
+    d.open = true;
+    const b = d.querySelector<HTMLButtonElement>('[aria-label="Support step"] [aria-pressed="true"]');
+    d.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    b?.focus({ preventScroll: true });
+  };
   const narrow = useNarrow();
   const liveRef = useRef<RibbonPoint[]>([]);
   const [live, setLive] = useState<RibbonPoint[]>([]);
@@ -345,7 +353,7 @@ export default function Studio() {
       <section aria-label="Practice">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[17px] font-semibold text-muted">Step {step.n} of 6: {step.name}</p>
+            <p className="text-[17px] font-semibold text-muted">Step {step.n} of 6: {step.name} <button type="button" className="ml-1 font-semibold text-ink underline underline-offset-4 hover:decoration-2 disabled:no-underline disabled:opacity-50" onClick={openStepPicker} disabled={busy}>Change step</button></p>
             <h1 className="mt-1 text-4xl font-semibold sm:text-5xl">{phrase?.text ?? "Add a phrase"}</h1>
             <p className="mt-1 text-lg">{step.short}</p>
           </div>
@@ -491,7 +499,7 @@ export default function Studio() {
           <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2"><Link className="font-semibold underline underline-offset-4 hover:decoration-2" href="/songbook">Open the songbook</Link><Link className="font-semibold underline underline-offset-4 hover:decoration-2" href="/sheet">Print these as sheet music</Link></p>
         </section>
 
-        <details className="card min-w-0 pt-4" open={!narrow}>
+        <details ref={settingsRef} className="card min-w-0 pt-4" open={!narrow}>
           <summary className="cursor-pointer text-2xl font-semibold hover:underline">Settings for the helper</summary>
           <div className="mt-4 space-y-6">
             <fieldset>
