@@ -1,5 +1,7 @@
 // Gallery screenshots. Chromium's fake microphone plays a synthesized sung attempt (scripts/make-wav.ts),
 // so the results shown are produced by the real analysis pipeline. Run against `npm start` on :3100.
+// Sung attempts: npx tsx scripts/make-wav.ts "Good morning, Maria" WAVDIR/gm.wav 1.0 (also as gm4.wav), and
+// npx tsx scripts/make-wav.ts "I want coffee" WAVDIR/cof.wav 1.0 147 1,2 (two notes sung on the wrong side).
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -11,7 +13,7 @@ const args = (wav) => ["--use-fake-ui-for-media-stream", "--use-fake-device-for-
 
 async function session(wav, fn, viewport = { width: 1500, height: 1000 }) {
   const browser = await chromium.launch({ args: args(wav) });
-  const ctx = await browser.newContext({ viewport, permissions: ["microphone"], storageState: fs.existsSync(state) ? state : undefined });
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: viewport.width < 500 ? 2 : 1, permissions: ["microphone"], storageState: fs.existsSync(state) ? state : undefined });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log("pageerror", e.message));
   await fn(page);
@@ -26,7 +28,7 @@ async function pick(page, phrase) {
 }
 async function attempt(page, stepLabel, taps, offset = 0, shotMid) {
   await page.click(`button[aria-label^="Step ${stepLabel}"]`);
-  await page.getByRole("button", { name: /^(Start|Try again)$/ }).click();
+  await page.getByRole("button", { name: /^(Start|Try again)$/ }).first().click();
   const t0 = Date.now();
   for (const t of taps) {
     const w = (t + offset) * 1000 + 100 - (Date.now() - t0);
@@ -34,10 +36,10 @@ async function attempt(page, stepLabel, taps, offset = 0, shotMid) {
     await page.keyboard.press("Space");
     if (shotMid && t === taps[2]) { await page.waitForTimeout(250); await page.screenshot({ path: shotMid }); }
   }
-  await page.getByRole("button", { name: "Try again" }).waitFor({ timeout: 40000 });
+  await page.getByRole("button", { name: "Try again" }).first().waitFor({ timeout: 40000 });
   console.log(stepLabel, (await page.locator('[aria-live="polite"]').innerText()).trim());
 }
-const shot = async (page, name) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300); await page.screenshot({ path: `${outDir}/${name}` }); };
+const shot = async (page, name) => { await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur(); }); await page.waitForTimeout(300); await page.screenshot({ path: `${outDir}/${name}` }); };
 
 if (fs.existsSync(state)) fs.unlinkSync(state);
 const GM = [0.98, 2.10, 3.26, 4.12, 5.06, 6.16], COF = [0.98, 1.91, 3.01, 4.12];
