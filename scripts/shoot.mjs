@@ -67,15 +67,15 @@ await session(`${wavDir}/gm.wav`, async (page) => {
   await page.goto(`${URL}/songbook`);
   await page.waitForTimeout(1500);
   await shot(page, "06-songbook.png");
+  await page.goto(`${URL}/sheet`);
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { const h = document.getElementById("sheet-h"); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 28); document.activeElement?.blur(); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${outDir}/07-phrase-sheet.png` });
   await page.goto(`${URL}/setup`);
   await page.waitForTimeout(500);
   await page.fill("#nm", "Ana");
-  await shot(page, "07-therapist-plan.png");
-  await page.goto(`${URL}/how`);
-  await page.waitForTimeout(400);
-  await page.evaluate(() => window.scrollTo(0, 1250));
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${outDir}/08-how-it-works.png` });
+  await shot(page, "08-therapist-plan.png");
 });
 await session(`${wavDir}/gm.wav`, async (page) => {
   await page.goto(`${URL}/studio`);
@@ -87,3 +87,12 @@ await session(`${wavDir}/gm.wav`, async (page) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: `${outDir}/09-mobile.png` });
 }, { width: 390, height: 844 });
+await session(`${wavDir}/gm.wav`, async (page) => {
+  await studio(page, "Good morning");
+  await page.click('button[aria-label^="Step 2"]');
+  await page.getByRole("button", { name: "one with a mistake" }).click();
+  await page.getByRole("button", { name: "Try again" }).first().waitFor({ timeout: 40000 });
+  await page.evaluate(() => { const h = document.querySelector("main h1"); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 70); document.activeElement?.blur(); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${outDir}/10-example-mistake.png` });
+});
