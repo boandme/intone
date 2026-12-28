@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
-import { playGuide } from "@/lib/audio";
+import { audio, playGuide } from "@/lib/audio";
 import type { Score } from "@/lib/compose";
 import { load, type State } from "@/lib/store";
 import { VOICE_PRESETS, noteName } from "@/lib/notes";
@@ -15,6 +15,13 @@ export default function PhraseSheet() {
   const [st, setSt] = useState<State | null>(null);
   const [base, setBase] = useState(147);
   const [sps, setSps] = useState(1);
+  const [playing, setPlaying] = useState<string | null>(null); // one phrase at a time, so two never sound together
+  const hear = (id: string, s: Score) => {
+    if (playing) return;
+    const t0 = playGuide(s, base, { mode: "sing", volume: st?.settings.guideVolume ?? 0.8, ticks: true, startIn: 0.2 });
+    setPlaying(id);
+    window.setTimeout(() => setPlaying(null), Math.max(0, (t0 - audio().currentTime + s.total) * 1000) + 150);
+  };
   const [chosen, setChosen] = useState<Record<string, boolean>>({});
   const [scores, setScores] = useState<Record<string, Score | string>>({});
 
@@ -109,7 +116,7 @@ export default function PhraseSheet() {
               <article key={p.id} className={`border-t-2 border-ink pt-3 break-inside-avoid ${typeof s === "object" && s && s.notes.length > 5 ? "md:col-span-2 print:col-span-2" : ""}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <h3 className="text-2xl font-semibold">{p.text}</h3>
-                  {typeof s === "object" && s && <button type="button" className="btn btn-ghost no-print !min-h-11 !py-1" onClick={() => playGuide(s, base, { mode: "sing", volume: st.settings.guideVolume, ticks: true, startIn: 0.2 })}>Hear it<span className="sr-only">: {p.text}</span></button>}
+                  {typeof s === "object" && s && <button type="button" className={`btn btn-ghost no-print !min-h-11 !py-1 ${playing !== null && playing !== p.id ? "opacity-60" : ""}`} aria-disabled={playing !== null && playing !== p.id ? true : undefined} onClick={() => hear(p.id, s)}>{playing === p.id ? "Playing…" : "Hear it"}<span className="sr-only">: {p.text}</span></button>}
                 </div>
                 {typeof s === "string" ? <p className="mt-2 text-warn">{s}</p> : s ? <PhraseStaff sheet={sheetFor(s, base)} title={p.text} /> : <p className="mt-2 text-muted">Writing the music…</p>}
               </article>
