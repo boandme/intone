@@ -106,7 +106,7 @@ export default function Songbook() {
               const move = nextMove({ melody: last.melody, beat: last.beat ?? 0, heardSyllables: 1 }, last.step, { pitchFeedback: view.settings.pitchFeedback, sps: view.settings.sps });
               return (
                 <article key={p.id} className="card pt-3">
-                  {sc ? <Ribbon notes={sc.notes} total={sc.total} points={best.total ? best.ribbon.map((r) => ({ t: (r.t * sc.total) / best.total, st: r.st })) : best.ribbon} height={330} labelSize={44} title={`Best attempt for ${p.text}`} /> : <div className="h-32" />}
+                  {sc ? <Ribbon notes={sc.notes} total={sc.total} points={best.total ? best.ribbon.map((r) => ({ t: (r.t * sc.total) / best.total, st: r.st })) : best.ribbon} height={330} labelSize={44} minLabel={40} title={`Best attempt for ${p.text}`} /> : <div className="h-32" />}
                   <h2 className="px-1 text-2xl font-semibold">{p.text}</h2>
                   <p className="px-1 text-[15px] text-muted tabular">Furthest step {stepById(best.step).n} · {list.length} attempt{list.length === 1 ? "" : "s"} · best melody {pct(best.melody)}, beat {pct(best.beat)}</p>
                   <p className="px-1 pb-1 text-[15px]"><strong>Suggested next:</strong> {move.text}</p>
