@@ -344,7 +344,7 @@ export default function Studio() {
 
   if (!st || !settings) return <div className="mx-auto max-w-6xl px-4 py-16 text-muted">Loading your studio...</div>;
 
-  const move = phase === "result" && result ? nextMove(result.attempt, result.step, { pitchFeedback: settings.pitchFeedback, sps: settings.sps }) : null;
+  const move = phase === "result" && result ? nextMove({ ...result.attempt, missed: noteMarks(result.attempt).filter((m) => m === false).length }, result.step, { pitchFeedback: settings.pitchFeedback, sps: settings.sps }) : null;
   const setStep = (id: StepId) => { update((x) => ({ ...x, settings: { ...x.settings, step: id } })); setResult(null); setPhase("idle"); };
 
   return (

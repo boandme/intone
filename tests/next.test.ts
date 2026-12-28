@@ -8,6 +8,12 @@ describe("next move", () => {
     expect(m.kind).toBe("advance");
     if (m.kind === "advance") expect(m.to).toBe("fade");
   });
+  it("names a missed note when a long phrase passes with one", () => {
+    const m = nextMove({ melody: 12 / 13, beat: 0.95, heardSyllables: 14, missed: 1 }, "unison", on);
+    expect(m.kind).toBe("advance");
+    expect(m.text).toMatch(/^Nearly every note was right\. Try it again for the one note above, or when you are ready, move on to step 3/);
+    expect(nextMove({ melody: 12 / 13, beat: 0.95, heardSyllables: 14, missed: 1 }, "unison", { pitchFeedback: false, sps: 1 }).text).toMatch(/^That was steady/);
+  });
   it("does not move up when the melody was weak", () => {
     expect(nextMove({ melody: 0.5, beat: 0.95, heardSyllables: 3 }, "unison", on).kind).toBe("retry");
   });

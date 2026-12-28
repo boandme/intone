@@ -8,7 +8,8 @@ export type Move =
   | { kind: "retry"; text: string }
   | { kind: "done"; text: string };
 
-type Scores = Pick<Attempt, "melody" | "beat" | "heardSyllables">;
+/** `missed`: notes marked as sung on the wrong note; a long phrase can pass the melody line with one of them. */
+type Scores = Pick<Attempt, "melody" | "beat" | "heardSyllables"> & { missed?: number };
 
 /**
  * What to do after an attempt, in one sentence and one button. Moves up a support step only when the beat
@@ -25,6 +26,10 @@ export function nextMove(a: Scores, stepId: StepId, opts: { pitchFeedback: boole
   if (strong) {
     if (i === STEPS.length - 1) return { kind: "done", text: "You answered on your own, with a steady beat. Pick another phrase to practise." };
     const next = STEPS[i + 1];
+    if (melodyCounts && (a.missed ?? 0) > 0) {
+      const one = a.missed === 1;
+      return { kind: "advance", text: `Nearly every note was right. Try it again for ${one ? "the one note" : "the notes"} above, or when you are ready, move on to step ${next.n}: ${next.name.toLowerCase()}.`, to: next.id };
+    }
     return { kind: "advance", text: `That was steady. When you are ready, move on to step ${next.n}: ${next.name.toLowerCase()}.`, to: next.id };
   }
   if (weak) {
