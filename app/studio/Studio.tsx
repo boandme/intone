@@ -363,7 +363,7 @@ export default function Studio() {
 
         <div className="mt-5">
           {composed ? (
-            <Ribbon notes={composed.score.notes} total={composed.score.total} interval={composed.score.interval} active={active} playhead={playhead} height={narrow ? 460 : 280} labelSize={narrow ? (composed.score.notes.length > 6 ? 44 : 62) : composed.score.notes.length > 9 ? 26 : 34}
+            <Ribbon notes={composed.score.notes} total={composed.score.total} interval={composed.score.interval} active={active} playhead={playhead} height={narrow ? 460 : 280} labelSize={narrow ? (composed.score.notes.length > 6 ? 44 : 62) : composed.score.notes.length > 9 ? 26 : 34} minLabel={narrow ? 40 : 0}
               points={phase === "result" ? result?.points : phase === "record" ? live : undefined} taps={phase === "result" ? result?.taps : undefined}
               statuses={phase === "result" && result ? noteMarks(result.attempt) : undefined} />
           ) : (

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { dictionary } from "cmu-pronouncing-dictionary";
 import { analyzePhrase } from "@/lib/syllables";
 import { compose } from "@/lib/compose";
-import { fitLabelSize } from "@/lib/ribbon";
+import { fitLabelSize, labelLayout } from "@/lib/ribbon";
 
 const D = dictionary as Record<string, string>;
 const score = (t: string) => compose(analyzePhrase(t, D).syllables, 1);
@@ -28,5 +28,17 @@ describe("syllable label size", () => {
   it("never goes below the smallest readable size", () => {
     const s = score("Supercalifragilistic expialidocious international");
     expect(fitLabelSize(s.notes, s.total, 62)).toBeGreaterThanOrEqual(16);
+  });
+  it("puts a long phrase's labels on two alternating rows on a phone, larger than one row allows", () => {
+    const s = score("Please tell my daughter I will call her back this evening");
+    const one = fitLabelSize(s.notes, s.total, 44);
+    const l = labelLayout(s.notes, s.total, 44, 40);
+    expect(one).toBeLessThan(40);
+    expect(l.rows).toBe(2);
+    expect(l.fs).toBeGreaterThan(one);
+  });
+  it("keeps one row when the labels already fit", () => {
+    const s = score("Good morning");
+    expect(labelLayout(s.notes, s.total, 62, 40)).toEqual({ fs: 62, rows: 1 });
   });
 });

@@ -1,18 +1,19 @@
 "use client";
 import type { Note } from "@/lib/compose";
-import { fitLabelSize, type RibbonPoint } from "@/lib/ribbon";
+import { labelLayout, labelX, type RibbonPoint } from "@/lib/ribbon";
 
 type Props = {
   notes: Note[]; total: number; interval?: number; points?: RibbonPoint[]; taps?: number[];
-  active?: number; statuses?: (boolean | null)[]; height?: number; labels?: boolean; title?: string; playhead?: number | null; labelSize?: number;
+  active?: number; statuses?: (boolean | null)[]; height?: number; labels?: boolean; title?: string; playhead?: number | null; labelSize?: number; minLabel?: number;
 };
 
 const PAD_X = 18;
 
-export function Ribbon({ notes, total, interval = 3, points, taps, active = -1, statuses, height = 220, labels = true, title, playhead = null, labelSize }: Props) {
+export function Ribbon({ notes, total, interval = 3, points, taps, active = -1, statuses, height = 220, labels = true, title, playhead = null, labelSize, minLabel = 0 }: Props) {
   const W = 1000, H = height;
-  const fs = fitLabelSize(notes, total, labelSize ?? (notes.length > 9 ? 22 : 28), W, PAD_X);
-  const top = 18, bottom = labels ? H - fs - 18 : H - 14;
+  // minLabel (phones): below it, labels alternate between two rows so a long phrase keeps readable syllables
+  const { fs, rows } = labelLayout(notes, total, labelSize ?? (notes.length > 9 ? 22 : 28), minLabel, W, PAD_X);
+  const top = 18, bottom = labels ? H - fs * rows - 18 - (rows - 1) * 6 : H - 14;
   const stMin = -3.5, stMax = interval + 4;
   const y = (st: number) => bottom - ((st - stMin) / (stMax - stMin)) * (bottom - top);
   const x = (t: number) => PAD_X + (Math.max(-0.3, Math.min(total + 0.3, t)) / Math.max(0.1, total)) * (W - 2 * PAD_X);
@@ -45,7 +46,7 @@ export function Ribbon({ notes, total, interval = 3, points, taps, active = -1, 
             <rect x={x(n.start) + 3} y={y(st) - barH / 2} width={Math.max(6, x(n.start + n.dur) - x(n.start) - 6)} height={barH} rx={barH / 2}
               fill={fill} stroke={ok === true ? "#1b6e3f" : ok === false ? "#8a4b00" : "none"} strokeWidth={ok === null || ok === undefined ? 0 : 3} strokeDasharray={ok === false ? "7 5" : undefined} />
             {labels && (
-              <text x={(x(n.start) + x(n.start + n.dur)) / 2} y={H - Math.max(12, fs * 0.32)} textAnchor="middle" fontSize={fs}
+              <text x={rows === 2 ? labelX((x(n.start) + x(n.start + n.dur)) / 2, (n.text.length * (n.high ? 0.7 : 0.64) * fs) / 2, W) : (x(n.start) + x(n.start + n.dur)) / 2} y={H - Math.max(12, fs * 0.32) - (rows === 2 && k % 2 === 0 ? fs + 6 : 0)} textAnchor="middle" fontSize={fs}
                 fontWeight={n.high ? 700 : 400} fill={n.high ? "#a3195b" : "#23408e"} textDecoration={k === active ? "underline" : undefined} style={{ fontFamily: "var(--font-sans)" }}>
                 {n.text}
               </text>
