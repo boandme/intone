@@ -6,7 +6,7 @@ import { playGuide } from "@/lib/audio";
 import type { Score } from "@/lib/compose";
 import { load, type State } from "@/lib/store";
 import { VOICE_PRESETS, noteName } from "@/lib/notes";
-import { sheetFor } from "@/lib/sheet";
+import { sheetFor, systems, type Sheet } from "@/lib/sheet";
 import { Staff } from "@/components/Staff";
 
 const PACES = [{ label: "Slow", sps: 0.7 }, { label: "Steady", sps: 1 }, { label: "Quicker", sps: 1.4 }];
@@ -111,7 +111,7 @@ export default function PhraseSheet() {
                   <h3 className="text-2xl font-semibold">{p.text}</h3>
                   {typeof s === "object" && s && <button type="button" className="btn btn-ghost no-print !min-h-11 !py-1" onClick={() => playGuide(s, base, { mode: "sing", volume: st.settings.guideVolume, ticks: true, startIn: 0.2 })}>Hear it<span className="sr-only">: {p.text}</span></button>}
                 </div>
-                {typeof s === "string" ? <p className="mt-2 text-warn">{s}</p> : s ? <div className="mt-2"><Staff sheet={sheetFor(s, base)} title={p.text} /></div> : <p className="mt-2 text-muted">Writing the music…</p>}
+                {typeof s === "string" ? <p className="mt-2 text-warn">{s}</p> : s ? <PhraseStaff sheet={sheetFor(s, base)} title={p.text} /> : <p className="mt-2 text-muted">Writing the music…</p>}
               </article>
             );
           })}
@@ -119,5 +119,17 @@ export default function PhraseSheet() {
         <p className="mt-8 text-[15px] text-muted">Written from the same melody the studio sings. The studio plays unstressed syllables a little shorter than a beat; the sheet writes every syllable as one beat and the held last syllable as two, without bar lines or a time signature, since each phrase is sung as one line. &ldquo;Hear it&rdquo; plays the studio&apos;s guide voice at the chosen note and pace. A practice sheet, not a treatment plan: your speech therapist decides which phrases and which support step to use.</p>
       </section>
     </div>
+  );
+}
+
+/** One staff on wide screens and on paper; on a phone a long phrase wraps onto lines of up to four notes. */
+function PhraseStaff({ sheet, title }: { sheet: Sheet; title: string }) {
+  const lines = systems(sheet);
+  if (lines.length === 1) return <div className="mt-2"><Staff sheet={sheet} title={title} /></div>;
+  return (
+    <>
+      <div className="mt-2 hidden sm:block print:block"><Staff sheet={sheet} title={title} /></div>
+      <div className="mt-2 space-y-1 sm:hidden print:hidden">{lines.map((l, i) => <Staff key={i} sheet={l} title={title} part={{ n: i + 1, of: lines.length }} />)}</div>
+    </>
   );
 }

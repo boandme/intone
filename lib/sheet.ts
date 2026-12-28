@@ -47,7 +47,7 @@ export function ledgers(step: number): number[] {
   return out;
 }
 
-export type SheetNote = { text: string; high: boolean; pitch: Pitch; step: number; kind: "quarter" | "half" };
+export type SheetNote = { text: string; high: boolean; pitch: Pitch; step: number; kind: "quarter" | "half"; word?: number };
 export type Sheet = { clef: Clef; low: Pitch; high: Pitch; bpm: number; notes: SheetNote[] };
 
 /**
@@ -61,7 +61,28 @@ export function sheetFor(score: Score, baseHz: number): Sheet {
   const bpm = Math.round(score.sps * 60);
   const notes = score.notes.map((n, i) => {
     const pitch = n.high ? high : low;
-    return { text: n.text, high: n.high, pitch, step: staffStep(pitch, clef), kind: i === score.notes.length - 1 ? "half" as const : "quarter" as const };
+    return { text: n.text, word: n.word, high: n.high, pitch, step: staffStep(pitch, clef), kind: i === score.notes.length - 1 ? "half" as const : "quarter" as const };
   });
   return { clef, low, high, bpm, notes };
+}
+
+/**
+ * Splits a long phrase into staff lines of about four notes, as even as possible, so a phone can draw it at a
+ * readable size (a 13-syllable phrase on one staff puts the words at about 6 px). Phrases of up to five notes stay
+ * on one line. A break that would split a word moves one note either way when that keeps every line at 2 to 5 notes.
+ */
+export function systems(sheet: Sheet): Sheet[] {
+  const notes = sheet.notes, n = notes.length;
+  if (n <= 5) return [sheet];
+  const lines = Math.ceil(n / 4);
+  const wordStart = (j: number) => notes[j].word === undefined || notes[j].word !== notes[j - 1].word;
+  const cuts: number[] = [0];
+  for (let k = 1; k < lines; k++) {
+    const ideal = Math.round((k * n) / lines);
+    const next = Math.round(((k + 1) * n) / lines);
+    const ok = (j: number) => j - cuts[cuts.length - 1] >= 2 && j - cuts[cuts.length - 1] <= 5 && next - j >= 2 && next - j <= 5;
+    cuts.push([ideal, ideal + 1, ideal - 1].find((j) => j > 0 && j < n && ok(j) && wordStart(j)) ?? ideal);
+  }
+  cuts.push(n);
+  return cuts.slice(1).map((end, k) => ({ ...sheet, notes: notes.slice(cuts[k], end) }));
 }

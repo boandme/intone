@@ -24,7 +24,9 @@ function Clef({ clef, x, yAt }: { clef: Sheet["clef"]; x: number; yAt: (s: numbe
 }
 
 /** One phrase on a five-line staff, with the syllables under their notes and a tap mark for each. */
-export function Staff({ sheet, title }: { sheet: Sheet; title: string }) {
+export function Staff({ sheet, title, part }: { sheet: Sheet; title: string; part?: { n: number; of: number } }) {
+  // A continuation line keeps its clef but not the tempo mark, and only the last line ends with the final bar.
+  const first = !part || part.n === 1, last = !part || part.n === part.of;
   const top = 46; // y of the top line (step 8)
   const yAt = (s: number) => top + (8 - s) * H;
   const left = 96;
@@ -38,17 +40,17 @@ export function Staff({ sheet, title }: { sheet: Sheet; title: string }) {
   const Wref = left + Math.max(4, sheet.notes.length) * col + 24;
   return (
     <svg viewBox={`0 0 ${W} ${Hh}`} style={{ width: `${(W / Wref) * 100}%`, maxWidth: W * 1.25 }} className="block h-auto" role="img"
-      aria-label={`${title}: ${sheet.notes.map((n) => `${n.text} on ${n.pitch.name}`).join(", ")}. ${sheet.clef} clef, ${sheet.bpm} beats a minute.`}>
+      aria-label={`${title}${part ? ` (line ${part.n} of ${part.of})` : ""}: ${sheet.notes.map((n) => `${n.text} on ${n.pitch.name}`).join(", ")}. ${sheet.clef} clef, ${sheet.bpm} beats a minute.`}>
       {[0, 2, 4, 6, 8].map((s) => <line key={s} x1={8} x2={W - 8} y1={yAt(s)} y2={yAt(s)} stroke="#16181d" strokeWidth={1} />)}
       <line x1={8} x2={8} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" />
-      <line x1={W - 12} x2={W - 12} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" strokeWidth={1} />
-      <line x1={W - 8} x2={W - 8} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" strokeWidth={4} />
+      {last && <line x1={W - 12} x2={W - 12} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" strokeWidth={1} />}
+      {last && <line x1={W - 8} x2={W - 8} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" strokeWidth={4} />}
       <Clef clef={sheet.clef} x={18} yAt={yAt} />
-      <g aria-hidden="true">
+      {first && <g aria-hidden="true">
         <ellipse cx={23} cy={20} rx={5.2} ry={3.8} transform="rotate(-22 23 20)" fill="#16181d" />
         <line x1={27.6} x2={27.6} y1={19} y2={2} stroke="#16181d" strokeWidth={1.6} />
-      </g>
-      <text x={36} y={22} fontSize={17} fill="#16181d" fontWeight={600}>= {sheet.bpm}</text>
+      </g>}
+      {first && <text x={36} y={22} fontSize={17} fill="#16181d" fontWeight={600}>= {sheet.bpm}</text>}
       {sheet.notes.map((n, i) => {
         const cx = left + i * col + col / 2 - 10;
         const cy = yAt(n.step);
