@@ -33,15 +33,22 @@ export function Staff({ sheet, title }: { sheet: Sheet; title: string }) {
   const bottom = Math.max(yAt(0), ...sheet.notes.map((n) => yAt(n.step) + (n.step < 4 ? 8 : 40)));
   const lyricY = bottom + 30;
   const Hh = lyricY + 34;
+  // Phrases of up to four syllables share one scale (that of a four-syllable staff), so a short phrase is not drawn
+  // larger than a longer one beside it on a phone; longer phrases take the full width.
+  const Wref = left + Math.max(4, sheet.notes.length) * col + 24;
   return (
-    <svg viewBox={`0 0 ${W} ${Hh}`} width={W * 1.25} height={Hh * 1.25} className="block h-auto max-w-full" role="img"
+    <svg viewBox={`0 0 ${W} ${Hh}`} style={{ width: `${(W / Wref) * 100}%`, maxWidth: W * 1.25 }} className="block h-auto" role="img"
       aria-label={`${title}: ${sheet.notes.map((n) => `${n.text} on ${n.pitch.name}`).join(", ")}. ${sheet.clef} clef, ${sheet.bpm} beats a minute.`}>
       {[0, 2, 4, 6, 8].map((s) => <line key={s} x1={8} x2={W - 8} y1={yAt(s)} y2={yAt(s)} stroke="#16181d" strokeWidth={1} />)}
       <line x1={8} x2={8} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" />
       <line x1={W - 12} x2={W - 12} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" strokeWidth={1} />
       <line x1={W - 8} x2={W - 8} y1={yAt(8)} y2={yAt(0)} stroke="#16181d" strokeWidth={4} />
       <Clef clef={sheet.clef} x={18} yAt={yAt} />
-      <text x={18} y={20} fontSize={17} fill="#16181d" fontWeight={600}>♩ = {sheet.bpm}</text>
+      <g aria-hidden="true">
+        <ellipse cx={23} cy={20} rx={5.2} ry={3.8} transform="rotate(-22 23 20)" fill="#16181d" />
+        <line x1={27.6} x2={27.6} y1={19} y2={2} stroke="#16181d" strokeWidth={1.6} />
+      </g>
+      <text x={36} y={22} fontSize={17} fill="#16181d" fontWeight={600}>= {sheet.bpm}</text>
       {sheet.notes.map((n, i) => {
         const cx = left + i * col + col / 2 - 10;
         const cy = yAt(n.step);
