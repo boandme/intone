@@ -1,7 +1,7 @@
 // Gallery screenshots. Chromium's fake microphone plays a synthesized sung attempt (scripts/make-wav.ts),
 // so the results shown are produced by the real analysis pipeline. Run against `npm start` on :3100.
 // Sung attempts: npx tsx scripts/make-wav.ts "Good morning, Maria" WAVDIR/gm.wav 1.0 (also as gm4.wav), and
-// npx tsx scripts/make-wav.ts "I want coffee" WAVDIR/cof.wav 1.0 147 1,2 (two notes sung on the wrong side).
+// npx tsx scripts/make-wav.ts "I want coffee" WAVDIR/cof.wav 1.0 147 1 ("want" sung on the low note).
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
