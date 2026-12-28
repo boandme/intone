@@ -1,6 +1,7 @@
 // Gallery screenshots. Chromium's fake microphone plays a synthesized sung attempt (scripts/make-wav.ts),
 // so the results shown are produced by the real analysis pipeline. Run against `npm start` on :3100.
-// Sung attempts: npx tsx scripts/make-wav.ts "Good morning, Maria" WAVDIR/gm.wav 1.0 (also as gm4.wav), and
+// Sung attempts: npx tsx scripts/make-wav.ts "Good morning, Maria" WAVDIR/gm.wav 1.0; gm4.wav is gm.wav after 8.3 s of silence
+// (step 4 sings after the guide); and
 // npx tsx scripts/make-wav.ts "I want coffee" WAVDIR/cof.wav 1.0 147 1 ("want" sung on the low note).
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -34,7 +35,7 @@ async function attempt(page, stepLabel, taps, offset = 0, shotMid) {
     const w = (t + offset) * 1000 + 100 - (Date.now() - t0);
     if (w > 0) await page.waitForTimeout(w);
     await page.keyboard.press("Space");
-    if (shotMid && t === taps[2]) { await page.waitForTimeout(250); await page.screenshot({ path: shotMid }); }
+    if (shotMid && t === taps[2]) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(250); await page.screenshot({ path: shotMid }); }
   }
   await page.getByRole("button", { name: "Try again" }).first().waitFor({ timeout: 40000 });
   console.log(stepLabel, (await page.locator('[aria-live="polite"]').innerText()).trim());
@@ -53,15 +54,15 @@ await session(`${wavDir}/gm.wav`, async (page) => {
   await page.click('button[aria-label^="Step 1"]');
   await shot(page, "02-studio-compose.png");
 });
-// one attempt per browser session, so the fake microphone file starts from the top each time
+// one attempt per browser session, so the fake microphone file starts from the top each time; steps in order, as in practice
 await session(`${wavDir}/cof.wav`, async (page) => { await studio(page, "I want coffee"); await attempt(page, "1", COF); });
-await session(`${wavDir}/gm.wav`, async (page) => { await studio(page, "Good morning, Maria"); await attempt(page, "3", GM); });
-await session(`${wavDir}/gm4.wav`, async (page) => { await studio(page, "Good morning, Maria"); await attempt(page, "4", GM, 8.3); });
 await session(`${wavDir}/gm.wav`, async (page) => {
   await studio(page, "Good morning, Maria");
   await attempt(page, "2", GM, 0, `${outDir}/03-singing-along.png`);
   await shot(page, "04-result-right-on.png");
 });
+await session(`${wavDir}/gm.wav`, async (page) => { await studio(page, "Good morning, Maria"); await attempt(page, "3", GM); });
+await session(`${wavDir}/gm4.wav`, async (page) => { await studio(page, "Good morning, Maria"); await attempt(page, "4", GM, 8.3); });
 await session(`${wavDir}/cof.wav`, async (page) => { await studio(page, "I want coffee"); await attempt(page, "2", COF); await shot(page, "05-result-feedback.png"); });
 await session(`${wavDir}/gm.wav`, async (page) => {
   await page.goto(`${URL}/songbook`);
