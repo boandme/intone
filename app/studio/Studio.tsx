@@ -69,13 +69,15 @@ export default function Studio() {
   const runRef = useRef(0);
   const padRef = useRef<HTMLButtonElement>(null);
   const settingsRef = useRef<HTMLDetailsElement>(null);
-  const openStepPicker = () => {
+  // open the folded helper settings (phones), scroll there and focus one control in them
+  const openSettingsAt = (selector: string) => {
     const d = settingsRef.current; if (!d) return;
     d.open = true;
-    const b = d.querySelector<HTMLButtonElement>('[aria-label="Support step"] [aria-pressed="true"]');
+    const b = d.querySelector<HTMLButtonElement>(selector);
     d.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     b?.focus({ preventScroll: true });
   };
+  const openStepPicker = () => openSettingsAt('[aria-label="Support step"] [aria-pressed="true"]');
   const narrow = useNarrow();
   const liveRef = useRef<RibbonPoint[]>([]);
   const [live, setLive] = useState<RibbonPoint[]>([]);
@@ -372,6 +374,10 @@ export default function Studio() {
             <span><span className="text-low">plain</span> ones on the low note</span>
             {phase === "result" && <><span><span className="inline-block h-1 w-6 bg-ink align-middle" /> your voice</span><span><span className="inline-block h-3 w-3 rounded-full bg-good align-middle" /> your taps</span><span><span className="inline-block h-3.5 w-7 rounded-full border-[3px] border-good align-middle" /> note reached</span><span><span className="inline-block h-3.5 w-7 rounded-full border-[3px] border-dashed border-[#8a4b00] align-middle" /> note missed</span></>}
           </p>
+          {narrow && guessed.length > 0 && !busy && (
+            <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn">I guessed the stress for {guessed.map((w) => `“${w.text}”`).join(", ")} from its spelling.{" "}
+              <button type="button" className="font-semibold underline underline-offset-4" onClick={() => openSettingsAt("[data-notes] button")}>Check the high notes</button></p>
+          )}
         </div>
 
         <div className="mt-6 grid items-center gap-6 sm:grid-cols-[1fr_auto]">
@@ -518,7 +524,7 @@ export default function Studio() {
               <div>
                 <p className="font-semibold">High and low notes</p>
                 <p className="text-[15px] text-muted">Tap a syllable to move it to the other note.</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-2" data-notes>
                   {composed.syllables.map((s, i) => (
                     <button key={i} type="button" disabled={busy} onClick={() => toggleHigh(i)}
                       className={`chip border-2 ${s.high ? "border-high bg-high-soft text-high" : "border-low bg-low-soft text-low"}`}>{s.text}{" "}<span className="ml-1 text-sm font-normal">{s.high ? "high" : "low"}</span><span className="sr-only"> note. Switch to {s.high ? "low" : "high"}.</span></button>
