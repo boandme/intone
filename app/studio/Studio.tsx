@@ -21,7 +21,7 @@ function useNarrow(max = 640) {
 }
 import { load, save, uid, decodePlan, restorePhrase, type State, type Phrase } from "@/lib/store";
 import { audio, getMic, playGuide, record, speak, tick, type Recorder } from "@/lib/audio";
-import { scoreAttempt, type Attempt } from "@/lib/score";
+import { noteMarks, scoreAttempt, type Attempt } from "@/lib/score";
 import { ribbonPoints, mapTaps, type RibbonPoint } from "@/lib/ribbon";
 import { exampleOptions } from "@/lib/example";
 import { synthAttempt } from "@/lib/synth";
@@ -355,11 +355,7 @@ export default function Studio() {
           {composed ? (
             <Ribbon notes={composed.score.notes} total={composed.score.total} interval={composed.score.interval} active={active} playhead={playhead} height={narrow ? 460 : 280} labelSize={narrow ? (composed.score.notes.length > 6 ? 44 : 62) : composed.score.notes.length > 9 ? 26 : 34}
               points={phase === "result" ? result?.points : phase === "record" ? live : undefined} taps={phase === "result" ? result?.taps : undefined}
-              statuses={phase === "result" && result ? composed.score.notes.map((_, k) => {
-                const tr = result.attempt.transitions.find((t) => t.to === k);
-                if (k === 0) return result.attempt.syllables[0]?.heard ? true : null;
-                return tr ? tr.ok : null;
-              }) : undefined} />
+              statuses={phase === "result" && result ? noteMarks(result.attempt) : undefined} />
           ) : (
             <div className="flex h-40 items-center justify-center text-muted">{composeErr ?? "Writing the melody..."}</div>
           )}

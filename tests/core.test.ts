@@ -4,7 +4,7 @@ import { analyzePhrase, splitWritten, spellingSyllableCount, stressPattern, toke
 import { compose, MINOR_THIRD } from "@/lib/compose";
 import { yin, track, voicedMask } from "@/lib/pitch";
 import { nuclei, mergeExtra } from "@/lib/onsets";
-import { scoreAttempt, foldOctaves } from "@/lib/score";
+import { scoreAttempt, foldOctaves, noteMarks } from "@/lib/score";
 import { synthAttempt } from "@/lib/synth";
 
 const D = dictionary as Record<string, string>;
@@ -146,5 +146,24 @@ describe("written forms are sung as spoken", () => {
     expect(words("Dr. Smith")).toBe("doctor smith");
     expect(words("I'm OK")).toBe("i'm okay");
     expect(analyzePhrase("café", D).words[0].source).toBe("dictionary");
+  });
+});
+
+describe("noteMarks", () => {
+  const syl = (text: string, high: boolean, st: number | null) => ({ i: 0, text, high, st, heard: st !== null });
+  const tr = (from: number, to: number, ok: boolean | null) => ({ from, to, want: "same" as const, got: "same" as const, ok });
+  it("marks one note sung on the wrong level once, not again on the next note", () => {
+    // Good (high) mor (high, sung low) ning (low): mor missed, ning reached against Good
+    const a = { syllables: [syl("Good", true, 3), syl("mor", true, 0.2), syl("ning", false, 0)], transitions: [tr(0, 1, false), tr(1, 2, false)] };
+    expect(noteMarks(a)).toEqual([true, false, true]);
+  });
+  it("still marks a second wrong note", () => {
+    // Good (high) mor (high, sung low) ning (low, sung high again)
+    const a = { syllables: [syl("Good", true, 3), syl("mor", true, 0), syl("ning", false, 3)], transitions: [tr(0, 1, false), tr(1, 2, false)] };
+    expect(noteMarks(a)).toEqual([true, false, false]);
+  });
+  it("keeps the step marks when nothing is missed, and null when a note is not heard", () => {
+    const a = { syllables: [syl("I", false, 0), syl("want", true, 3), syl("cof", true, null)], transitions: [tr(0, 1, true), tr(1, 2, null)] };
+    expect(noteMarks(a)).toEqual([true, true, null]);
   });
 });

@@ -152,6 +152,34 @@ export function scoreFrames(raw: Frame[], score: Score, base: number, taps: numb
   };
 }
 
+/** Direction of a sung step against the wanted one, with the same thresholds as the melody score. */
+function stepOk(want: Transition["want"], d: number): boolean {
+  const got = want === "same" ? (Math.abs(d) < SAME ? "same" : d > 0 ? "up" : "down") : d >= UP ? "up" : d <= -UP ? "down" : "same";
+  return got === want;
+}
+
+/**
+ * Per-note marks for the result drawing: true reached, false missed, null not judged. A note is judged by the step
+ * into it, except after a missed note: then it is judged against the last note that was reached, so one note sung on
+ * the wrong level is marked once, not again on the note after it ("Good mor-ning" with "mor" sung low marks only "mor").
+ * The melody score itself still counts every step.
+ */
+export function noteMarks(attempt: Pick<Attempt, "syllables" | "transitions">): (boolean | null)[] {
+  const syl = attempt.syllables;
+  const marks: (boolean | null)[] = [];
+  syl.forEach((s, k) => {
+    if (k === 0) { marks.push(s.heard ? true : null); return; }
+    const tr = attempt.transitions.find((t) => t.to === k);
+    if (!tr || tr.ok !== false || marks[k - 1] !== false || s.st === null) { marks.push(tr ? tr.ok : null); return; }
+    let j = k - 2;
+    while (j >= 0 && !(marks[j] === true && syl[j].st !== null)) j--;
+    if (j < 0) { marks.push(false); return; }
+    const want = syl[j].high === s.high ? "same" : s.high ? "up" : "down";
+    marks.push(stepOk(want, s.st - (syl[j].st as number)));
+  });
+  return marks;
+}
+
 export function label(v: number | null): string {
   if (v === null) return "Not heard";
   if (v >= 0.85) return "Right on";
