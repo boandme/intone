@@ -72,7 +72,7 @@ export default function Songbook() {
           <p className="hidden print:block">Printed {new Date().toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" })} for the next speech therapy visit. Studio settings: step {stepById(view.settings.step).n} ({stepById(view.settings.step).name.toLowerCase()}), {pace} pace, low note {noteName(view.settings.base)}, melody feedback {view.settings.pitchFeedback ? "on" : "off"}.</p>
           <p className="mt-1 text-muted tabular">{view.attempts.length} attempt{view.attempts.length === 1 ? "" : "s"} · {practiced.length} phrase{practiced.length === 1 ? "" : "s"} · {days} practice day{days === 1 ? "" : "s"}</p>
         </div>
-        <div className={`no-print flex gap-2 ${isExample ? "hidden" : ""}`}>
+        <div className={`no-print flex gap-2 ${isExample || !view.attempts.length ? "hidden" : ""}`}>
           <button className="btn btn-ghost" onClick={() => window.print()} disabled={!view.attempts.length}>Print summary for my therapist</button>
           <button className="btn btn-ghost" onClick={() => void copyLink()} disabled={!view.attempts.some((a) => !a.example)}>Copy a link for my therapist</button>
           {view.attempts.length > 0 && <button className="btn btn-ghost" onClick={() => { if (confirm("Delete all saved attempts on this device?")) { const n = { ...st, attempts: [] }; save(n); setSt(n); } }}>Clear history</button>}
