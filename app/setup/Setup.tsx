@@ -61,9 +61,9 @@ export default function Setup() {
           </fieldset>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="pace" className="text-sm font-semibold">Pace</label>
+              <label htmlFor="pace" className="text-sm font-semibold">Pace (syllables a second)</label>
               <select id="pace" value={sps} onChange={(e) => setSps(Number(e.target.value))} className="mt-1 w-full border border-ink px-2 py-2">
-                <option value={0.7}>Slow (0.7 syllables a second)</option><option value={1}>Steady (1 a second)</option><option value={1.4}>Quicker (1.4 a second)</option>
+                <option value={0.7}>Slow (0.7 a second)</option><option value={1}>Steady (1 a second)</option><option value={1.4}>Quicker (1.4 a second)</option>
               </select>
             </div>
             <div>
