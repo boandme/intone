@@ -83,7 +83,7 @@ export default function Songbook() {
       {isExample && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y-2 border-ink py-3" role="status">
           <p className="max-w-3xl">An example: three days of made-up practice, sung by a synthesized voice and scored by the same analysis as your own attempts. It is not saved and never goes into a link.</p>
-          <button className="btn btn-ghost" onClick={() => setExample(null)}>Back to my songbook</button>
+          <button className="btn btn-ghost no-print" onClick={() => setExample(null)}>Back to my songbook</button>
         </div>
       )}
       {view.attempts.length === 0 ? (
