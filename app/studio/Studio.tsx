@@ -446,7 +446,7 @@ export default function Studio() {
 
       {phase === "result" && result && (
         <section className="mt-8 space-y-5" aria-label="How it went">
-          {result.example && <p className="bg-low-soft px-4 py-3 text-[15px] text-low">This is an example attempt made with a synthesized voice{exampleMistake ? `, which sang "${exampleMistake}" on the low note instead of the high one` : ""}, so you can see the feedback without a microphone. It is not saved.</p>}
+          {result.example && <p className="bg-low-soft px-4 py-3 text-[15px] text-low">This is an example attempt made with a synthesized voice{exampleMistake ? `, which sang \u201c${exampleMistake}\u201d on the low note instead of the high one` : ""}, so you can see the feedback without a microphone. It is not saved.</p>}
           <div className="grid gap-6 sm:grid-cols-3">
             <Meter name="Melody" value={result.attempt.melody} hint={!settings.pitchFeedback ? "Melody feedback is off." : result.attempt.step !== null ? `Your step from low to high: ${Math.abs(result.attempt.step) < 0.05 ? "0.0" : result.attempt.step.toFixed(1)} semitones (guide: 3).` : "Steps up and down on the right syllables."} />
             <Meter name="Beat" value={result.attempt.beat} hint={result.attempt.tempo ? `Even taps, at your own speed${result.attempt.tempo > 1.25 ? " (slower than the guide, which is fine)" : ""}.` : "Tap once per syllable."} />
