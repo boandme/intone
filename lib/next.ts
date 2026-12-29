@@ -24,7 +24,7 @@ export function nextMove(a: Scores, stepId: StepId, opts: { pitchFeedback: boole
   const strong = beat >= 0.85 && (!melodyCounts || (a.melody as number) >= 0.85);
   const weak = beat < 0.5 && (!melodyCounts || (a.melody as number) < 0.5);
   if (strong) {
-    if (i === STEPS.length - 1) return { kind: "done", text: "You answered on your own, with a steady beat. Pick another phrase to practise." };
+    if (i === STEPS.length - 1) return { kind: "done", text: "You answered on your own, with a steady beat. Pick another phrase to practice." };
     const next = STEPS[i + 1];
     if (melodyCounts && (a.missed ?? 0) > 0) {
       const one = a.missed === 1;

@@ -9,7 +9,7 @@ pitch tracker draws their voice over the melody and gives one gentle tip about s
 follow the MIT hierarchy, from humming together to answering a question alone. After each attempt it suggests one
 next move (stay, slow down, step back or move up a step), and the songbook prints a summary for the therapist. The phrase sheet (`/sheet`) writes chosen phrases as standard notation (bass or treble clef, the singer's own low note and the minor third above, one note per syllable, tempo from the pace) with the syllables and tap marks underneath, to print and sing from on paper. Before any practice, the songbook can show an example of three made-up days, sung by the synthesized voice (`lib/examplebook.ts`); it is never saved.
 
-It is for people with non-fluent aphasia after a stroke, the family members who practise with them, and their
+It is for people with non-fluent aphasia after a stroke, the family members who practice with them, and their
 speech-language pathologists.
 
 ![The studio after an attempt: the voice drawn over the melody on a staff, and a suggested next step](docs/screenshots/04-result-right-on.png)
