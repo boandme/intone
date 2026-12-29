@@ -400,7 +400,7 @@ export default function Studio() {
               {phase === "analyzing" && <p className="text-xl text-muted">Listening back...</p>}
               {phase === "result" && result && <p className="text-xl font-semibold">{result.attempt.tips[0]}</p>}
               {phase === "record" && <div className="mt-2 h-2 w-48 bg-line" aria-hidden="true"><div className="h-2 bg-ink" style={{ width: `${Math.min(100, level * 900)}%` }} /></div>}
-              {micErr && <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn" role="alert">{micErr}</p>}
+              {micErr && <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn">{micErr}</p>}
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
               {!busy ? (
