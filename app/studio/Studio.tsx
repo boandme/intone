@@ -425,7 +425,7 @@ export default function Studio() {
             className={`relative mx-auto flex h-36 w-36 touch-manipulation flex-col items-center justify-center rounded-full border-4 text-xl font-semibold ${phase === "record" ? "border-good bg-good-soft text-good" : "border-line bg-white text-muted"}`}>
             {tapFlash > 0 && phase === "record" && <span key={tapFlash} className="pulse pointer-events-none absolute inset-0 rounded-full" aria-hidden="true" />}
             <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" className="mb-1"><circle cx="17" cy="17" r="6" fill="currentColor" /><circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            Tap{" "}<span className="text-sm font-normal">or space bar</span><span className="sr-only">, once per syllable</span>
+            Tap{" "}<span className="text-sm font-normal pointer-coarse:max-sm:hidden">or space bar</span><span className="sr-only">, once per syllable</span>
           </button>
         </div>
       </section>
