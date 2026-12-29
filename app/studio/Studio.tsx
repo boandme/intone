@@ -312,7 +312,7 @@ export default function Studio() {
       if (f0s.length < 40) { setCalib("I couldn't hear a steady hum. Try again a little louder, or pick a voice range."); return; }
       const base = Math.round(Math.min(330, Math.max(80, median(f0s))));
       update((s) => ({ ...s, settings: { ...s.settings, base } }));
-      setCalib(`Your comfortable note is about ${noteName(base)} (${base} Hz). The low note is set there; the high note is a minor third above.`);
+      setCalib(`Your comfortable note is about ${noteName(base)} (${base} Hz). The low note is set there; the high note is a minor third above.`);
     }, 3200);
   };
 
