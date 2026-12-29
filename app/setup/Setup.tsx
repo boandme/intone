@@ -40,11 +40,11 @@ export default function Setup() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <section className="card space-y-4 p-5">
           <div>
-            <label htmlFor="nm" className="text-sm font-semibold">First name or nickname (optional)</label>
+            <label htmlFor="nm" className="block text-sm font-semibold">First name or nickname (optional)</label>
             <input id="nm" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="mt-1 w-full border border-ink px-3 py-2" placeholder="e.g. Ana" />
           </div>
           <div>
-            <label htmlFor="ph" className="text-sm font-semibold">Phrases, one per line. Add “| question” for step 6.</label>
+            <label htmlFor="ph" className="block text-sm font-semibold">Phrases, one per line. Add “| question” for step 6.</label>
             <textarea id="ph" value={text} onChange={(e) => setText(e.target.value)} rows={8} className="mt-1 w-full border border-ink px-3 py-2 font-mono text-sm" />
             <p className="mt-1 text-xs text-muted">{phrases.length} phrase{phrases.length === 1 ? "" : "s"}. Short, high-use phrases first; MIT moves from 2–3 syllables to 5 or more.</p>
           </div>
@@ -61,13 +61,13 @@ export default function Setup() {
           </fieldset>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="pace" className="text-sm font-semibold">Pace (syllables a second)</label>
+              <label htmlFor="pace" className="block text-sm font-semibold">Pace (syllables a second)</label>
               <select id="pace" value={sps} onChange={(e) => setSps(Number(e.target.value))} className="mt-1 w-full border border-ink px-2 py-2">
                 <option value={0.7}>Slow (0.7 a second)</option><option value={1}>Steady (1 a second)</option><option value={1.4}>Quicker (1.4 a second)</option>
               </select>
             </div>
             <div>
-              <label htmlFor="low" className="text-sm font-semibold">Low note</label>
+              <label htmlFor="low" className="block text-sm font-semibold">Low note</label>
               <select id="low" value={base} onChange={(e) => setBase(Number(e.target.value))} className="mt-1 w-full border border-ink px-2 py-2">
                 {VOICE_PRESETS.map((v) => <option key={v.base} value={v.base}>{v.label} ({noteName(v.base)})</option>)}
               </select>
