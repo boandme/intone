@@ -496,9 +496,9 @@ export default function Studio() {
             )}
           </div>
           {addErr && <p className="mt-3 font-semibold text-[#8a4b00]" role="alert">{addErr}</p>}
-          <form onSubmit={addPhrase} className="mt-4 flex gap-2">
-            <label htmlFor="newp" className="sr-only">New phrase</label>
-            <input id="newp" value={newText} onChange={(e) => setNewText(e.target.value)} maxLength={120} placeholder="Add a phrase, e.g. Hi Jamal"
+          <label htmlFor="newp" className="mt-4 block font-semibold">Add your own phrase</label>
+          <form onSubmit={addPhrase} className="mt-1 flex gap-2">
+            <input id="newp" value={newText} onChange={(e) => setNewText(e.target.value)} maxLength={120} placeholder="e.g. Hi Jamal"
               className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-ink bg-white px-5 py-2 text-lg" />
             <button className="btn btn-ghost" type="submit">Add</button>
           </form>
