@@ -172,6 +172,12 @@ export function tokenize(text: string): string[] {
  */
 export function analyzePhrase(text: string, dict: Dict, highOverride?: number[]): { syllables: Syllable[]; words: WordInfo[] } {
   const tokens = tokenize(text).slice(0, MAX_WORDS);
+  // tokenize drops accents so "José" finds "jose" in the dictionary; the syllables still show the word as typed ("Jo", "sé")
+  const accented = new Map<string, string>();
+  for (const w of text.normalize("NFC").match(/[\p{L}']+/gu) ?? []) {
+    const plain = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (plain !== w && plain.length === w.length && !accented.has(plain)) accented.set(plain, w);
+  }
   const syllables: Syllable[] = [];
   const words: WordInfo[] = [];
   tokens.forEach((tok, wi) => {
@@ -210,11 +216,13 @@ export function analyzePhrase(text: string, dict: Dict, highOverride?: number[])
       chunks.splice(li, 1, c.slice(0, at), c.slice(at));
     }
     while (chunks.length > stress.length) { const last = chunks.pop()!; chunks[chunks.length - 1] += last; }
+    const shown = accented.get(tok);
+    if (shown) { let at = 0; chunks = chunks.map((c) => { const out = c === "·" ? c : shown.slice(at, at + c.length); if (c !== "·") at += c.length; return out; }); }
     stress.forEach((s, si) => {
       const lexical = func ? 0 : s;
       syllables.push({ text: chunks[si], word: wi, stress: lexical as Stress, high: lexical === 1 });
     });
-    words.push({ text: tok, source, syllables: stress.length, func });
+    words.push({ text: shown ?? tok, source, syllables: stress.length, func });
   });
   if (syllables.length && !syllables.some((s) => s.high)) {
     // raise the last word that carries meaning: in "I can do it" that is "do", not "it"

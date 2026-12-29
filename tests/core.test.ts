@@ -147,6 +147,13 @@ describe("written forms are sung as spoken", () => {
     expect(words("I'm OK")).toBe("i'm okay");
     expect(analyzePhrase("café", D).words[0].source).toBe("dictionary");
   });
+  it("shows accented words as typed, looked up without the accents", () => {
+    const a = analyzePhrase("Call José, café crème", D);
+    expect(a.syllables.map((x) => x.text).join(" ")).not.toMatch(/Jose|cafe|creme/);
+    expect(a.syllables.map((x) => x.text).join("")).toBe("CallJosécafécrème");
+    expect(a.words.map((w) => w.text)).toEqual(["Call", "José", "café", "crème"]);
+    expect(analyzePhrase("Zoë", D).syllables.map((x) => x.text).join("")).toBe("Zoë");
+  });
 });
 
 describe("noteMarks", () => {
