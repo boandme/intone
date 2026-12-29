@@ -42,7 +42,7 @@ export default function How() {
 
       <h2 className="mt-8 text-2xl font-semibold">Limits, plainly</h2>
       <ul className="mt-2 list-disc space-y-2 pl-5">
-        <li>The evidence for MIT is promising but mixed. Zumbansen et al. note that rhythm appears crucial for the immediate benefit of intoned speech; that is why rhythm is scored on its own and melody feedback can be turned off.</li>
+        <li>The evidence for MIT is promising but mixed. Zumbansen et al. note that rhythm appears crucial for the immediate benefit of intoned speech; that is why rhythm is scored on its own and melody feedback can be turned off. A randomized crossover trial of a broader singing program, with home practice on a tablet that gave pitch and duration feedback, improved everyday communication in chronic aphasia (Siponkoski et al., 2022); it tested that program, not Intone.</li>
         <li>Intone checks melody and rhythm, not whether the words were pronounced correctly. A therapist judges speech.</li>
         <li>Very breathy or quiet voices may not give a clear pitch. Intone says so rather than guessing.</li>
         <li>In the sing-together steps the microphone can hear the guide. Headphones fix this; the browser&apos;s echo cancellation helps without them.</li>
