@@ -14,6 +14,23 @@ describe("written splits keep gh, th, ch together", () => {
 });
 
 import { tokenize } from "@/lib/syllables";
+describe("dates and No.", () => {
+  it("say the month in full and the day as an ordinal", () => {
+    expect(tokenize("See you Jan. 5").join(" ")).toBe("See you January fifth");
+    expect(tokenize("on March 21st, 2027").join(" ")).toBe("on March twenty first twenty twenty seven");
+    expect(tokenize("Sept 3 at 2 pm").join(" ")).toBe("September third at two pee em");
+    expect(tokenize("Dec 31").join(" ")).toBe("December thirty first");
+  });
+  it("leave other numbers after a month name alone", () => {
+    expect(tokenize("May 5 mg").join(" ")).toBe("May five milligrams");
+    expect(tokenize("June 2026").join(" ")).toBe("June twenty twenty six");
+    expect(tokenize("Jan 45").join(" ")).toBe("Jan forty five");
+  });
+  it('read "No." before a number as "number"', () => {
+    expect(tokenize("Room No. 4").join(" ")).toBe("Room number four");
+    expect(tokenize("No. I am fine").join(" ")).toBe("No I am fine");
+  });
+});
 describe("ordinals, money, percents, decimals, am/pm, decades", () => {
   it("are sung as spoken", () => {
     expect(tokenize("Happy 80th birthday").join(" ")).toBe("Happy eightieth birthday");

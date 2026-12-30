@@ -142,6 +142,7 @@ const decade = (century: number, tens: number) => `${numberWords(century)} ${ten
 /** Spoken forms for written short forms that a dictionary lookup would get wrong. */
 const SPOKEN: Record<string, string> = { dr: "doctor", mr: "mister", mrs: "missus", ok: "okay", tv: "tee vee" };
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const FRACTION: Record<string, string> = { "2": "half", "3": "third", "4": "quarter" };
 const UNITS: Record<string, string> = { mg: "milligrams", kg: "kilos", km: "kilometers", cm: "centimeters", mm: "millimeters", ml: "milliliters", lb: "pounds", lbs: "pounds", mph: "miles per hour", oz: "ounces", hr: "hours", hrs: "hours", min: "minutes", mins: "minutes", ft: "feet", "°": "degrees" };
 
@@ -156,6 +157,9 @@ export function tokenize(text: string): string[] {
     .replace(/\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|\b\d{3}[-.]\d{4}\b|(?<=\b(?:call|dial|ring|phone)\s+)\d{3}\b|\b911\b/gi, (n: string) => [...n.replace(/\D/g, "")].map((x) => ONES[Number(x)]).join(" "))
     .replace(/\b\d{1,3}(?:,\d{3})+\b/g, (n: string) => n.replace(/,/g, ""))
     .replace(/&/g, " and ")
+    // "No. 5" is "number five"; a date is said with its month in full and the day as an ordinal: "Jan. 5" and "January 5" are "January fifth"
+    .replace(/\b[Nn]o\.\s?(?=\d)/g, "number ")
+    .replace(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+([1-9]|[12]\d|3[01])(?:st|nd|rd|th)?\b(?![:.,]?\d|\s?(?:%|[ap]\.?m\b|mg|kg|km|cm|mm|ml|lbs?|oz|mph|hrs?|mins?|ft))/g, (_, mo: string, d: string) => `${MONTHS.find((m) => m.startsWith(mo.slice(0, 3)))} ${ordinalWords(Number(d))}`)
     // dotted short forms: "e.g." is "for example", "i.e." "that is"
     .replace(/\be\.g\.?(?![A-Za-z])/gi, "for example")
     .replace(/\bi\.e\.?(?![A-Za-z])/gi, "that is")
