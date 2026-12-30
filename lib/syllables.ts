@@ -136,7 +136,8 @@ export function yearWords(century: number, y: number): string {
   return `${numberWords(century)} ${y === 0 ? "hundred" : y < 10 ? "oh " + ONES[y] : numberWords(y)}`;
 }
 /** "1990s" is "nineteen nineties". */
-const decade = (century: number, tens: number) => `${numberWords(century)} ${TENS[tens].slice(0, -1)}ies`;
+// "the 1910s" is "nineteen tens", "the 1980s" "nineteen eighties"
+const decade = (century: number, tens: number) => `${numberWords(century)} ${tens === 1 ? "tens" : `${TENS[tens].slice(0, -1)}ies`}`;
 
 /** Spoken forms for written short forms that a dictionary lookup would get wrong. */
 const SPOKEN: Record<string, string> = { dr: "doctor", mr: "mister", mrs: "missus", ok: "okay", tv: "tee vee" };
@@ -159,8 +160,8 @@ export function tokenize(text: string): string[] {
     .replace(/\be\.g\.?(?![A-Za-z])/gi, "for example")
     .replace(/\bi\.e\.?(?![A-Za-z])/gi, "that is")
     // simple fractions: "1 1/2" is "one and a half", "1/2" "one half", "3/4" "three quarters" (other slashes stay word breaks, as in dates)
-    .replace(/\b(\d{1,3}) ([123])\/([234])\b/g, (m, w, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(w))} and ${n === "1" ? "a" : numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
-    .replace(/\b([123])\/([234])\b/g, (m, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
+    .replace(/(?<![\d/])\b(\d{1,3}) ([123])\/([234])\b(?!\/)/g, (m, w, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(w))} and ${n === "1" ? "a" : numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
+    .replace(/(?<![\d/])\b([123])\/([234])\b(?!\/)/g, (m, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
     // "2 + 2" is "two plus two", "3x a day" "three times a day"
     .replace(/(?<=\d\s?)\+(?=\s?\d)/g, " plus ")
     .replace(/\b(\d{1,3})x(?=\s|$)/g, "$1 times")
@@ -174,7 +175,8 @@ export function tokenize(text: string): string[] {
     // "the 1800s" is "eighteen hundreds", "the 80s" "the eighties"
     .replace(/\b(1[1-9])00'?s\b/g, (_, c) => `${numberWords(Number(c))} hundreds`)
     .replace(/(?<![\d$])'?([2-9])0'?s\b/g, (_, t) => `${TENS[Number(t)].slice(0, -1)}ies`)
-    .replace(/\b(1[0-9])([1-9])0'?s\b/g, (_, c, t) => decade(Number(c), Number(t)))
+    .replace(/\b(1[0-9]|20)([1-9])0'?s\b/g, (_, c, t) => decade(Number(c), Number(t)))
+    .replace(/\b2000'?s\b/g, "two thousands")
     .replace(/\b(\d{1,4})(st|nd|rd|th)\b/gi, (_, d) => ordinalWords(Number(d)))
     // "$1.50" is "one dollar fifty"
     .replace(/\$(\d{1,9})\.(\d{2})\b/g, (_, d, c) => `${numberWords(Number(d))} ${Number(d) === 1 ? "dollar" : "dollars"}${Number(c) ? " " + numberWords(Number(c)) : ""}`)

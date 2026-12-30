@@ -98,6 +98,8 @@ describe("short forms, fractions and units", () => {
     expect(t("1 1/2 cups")).toBe("one and a half cups");
     expect(t("3/4")).toBe("three quarters");
     expect(t("12/25")).toBe("twelve twenty five");
+    expect(t("3/4/2026")).toBe("three four twenty twenty six");
+    expect(t("the 1910s, the 2000s and the 2010s")).toBe("the nineteen tens the two thousands and the twenty tens");
     expect(t("2 + 2")).toBe("two plus two");
     expect(t("3x a day")).toBe("three times a day");
     expect(t("5 mg")).toBe("five milligrams");
