@@ -81,7 +81,7 @@ export default function PhraseSheet() {
             <ul className="mt-2 space-y-1">
               {st.phrases.map((p) => (
                 <li key={p.id}>
-                  <label className="flex min-h-10 items-center gap-3">
+                  <label className="flex min-h-10 items-center gap-3 [overflow-wrap:anywhere]">
                     <input type="checkbox" className="h-5 w-5 accent-ink" checked={!!chosen[p.id]} onChange={(e) => setChosen((c) => ({ ...c, [p.id]: e.target.checked }))} />
                     {p.text}
                   </label>
@@ -115,7 +115,7 @@ export default function PhraseSheet() {
             return (
               <article key={p.id} className={`border-t-2 border-ink pt-3 break-inside-avoid ${typeof s === "object" && s && s.notes.length > 5 ? "md:col-span-2 print:col-span-2" : ""}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="text-2xl font-semibold">{p.text}</h3>
+                  <h3 className="min-w-0 text-2xl font-semibold [overflow-wrap:anywhere]">{p.text}</h3>
                   {typeof s === "object" && s && <button type="button" className={`btn btn-ghost no-print !min-h-11 !py-1 ${playing !== null && playing !== p.id ? "opacity-60" : ""}`} aria-disabled={playing !== null && playing !== p.id ? true : undefined} onClick={() => hear(p.id, s)}>{playing === p.id ? "Playing…" : "Hear it"}<span className="sr-only">: {p.text}</span></button>}
                 </div>
                 {typeof s === "string" ? <p className="mt-2 text-warn">{s}</p> : s ? <PhraseStaff sheet={sheetFor(s, base)} title={p.text} /> : <p className="mt-2 text-muted">Writing the music…</p>}

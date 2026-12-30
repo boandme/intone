@@ -107,7 +107,7 @@ export default function Songbook() {
               return (
                 <article key={p.id} className="card pt-3">
                   {sc ? <Ribbon notes={sc.notes} total={sc.total} points={best.total ? best.ribbon.map((r) => ({ t: (r.t * sc.total) / best.total, st: r.st })) : best.ribbon} height={330} labelSize={44} minLabel={40} title={`Best attempt for ${p.text}`} /> : <div className="h-32" />}
-                  <h2 className="px-1 text-2xl font-semibold">{p.text}</h2>
+                  <h2 className="px-1 text-2xl font-semibold [overflow-wrap:anywhere]">{p.text}</h2>
                   <p className="px-1 text-[15px] text-muted tabular">Furthest step {stepById(best.step).n} · {list.length} attempt{list.length === 1 ? "" : "s"} · best melody {pct(best.melody)}, beat {pct(best.beat)}</p>
                   <p className="px-1 pb-1 text-[15px]"><strong>Suggested next:</strong> {move.text}</p>
                 </article>
@@ -182,7 +182,7 @@ function LogList({ rows }: { rows: { key: string; when: string; text: string; st
     <ul className="mt-3 border-t border-line text-[15px] tabular sm:hidden print:hidden">
       {rows.map((r) => (
         <li key={r.key} className="border-b border-line/60 py-2">
-          <p><span className="font-semibold">{r.text}</span> <span className="text-muted">· {r.when}</span></p>
+          <p className="[overflow-wrap:anywhere]"><span className="font-semibold">{r.text}</span> <span className="text-muted">· {r.when}</span></p>
           <p className="text-muted">Step {stepById(r.step).n}, {stepById(r.step).name.toLowerCase()}</p>
           <p>Melody {pct(r.melody)} · low→high {r.semis === null ? "–" : `${r.semis.toFixed(1)} st`} · beat {pct(r.beat)} · together {pct(r.together)}</p>
         </li>

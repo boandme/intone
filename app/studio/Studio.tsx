@@ -356,7 +356,7 @@ export default function Studio() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[17px] font-semibold text-muted">Step {step.n} of 6: {step.name} <button type="button" className="ml-1 font-semibold text-ink underline underline-offset-4 hover:decoration-2 disabled:no-underline disabled:opacity-50" onClick={openStepPicker} disabled={busy}>Change step</button></p>
-            <h1 className="mt-1 text-4xl font-semibold sm:text-5xl">{phrase?.text ?? "Add a phrase"}</h1>
+            <h1 className="mt-1 text-4xl [overflow-wrap:anywhere] font-semibold sm:text-5xl">{phrase?.text ?? "Add a phrase"}</h1>
             <p className="mt-1 text-lg">{step.short}</p>
           </div>
         </div>
@@ -375,7 +375,7 @@ export default function Studio() {
             {phase === "result" && <><span><span className="inline-block h-1 w-6 bg-ink align-middle" /> your voice</span><span><span className="inline-block h-3 w-3 rounded-full bg-good align-middle" /> your taps</span><span><span className="inline-block h-3.5 w-7 rounded-full border-[3px] border-good align-middle" /> note reached</span><span><span className="inline-block h-3.5 w-7 rounded-full border-[3px] border-dashed border-[#8a4b00] align-middle" /> note missed</span></>}
           </p>
           {narrow && guessed.length > 0 && !busy && (
-            <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn">I guessed the stress for {guessed.map((w) => `“${w.text}”`).join(", ")} from its spelling.{" "}
+            <p className="mt-2 bg-warn-soft [overflow-wrap:anywhere] px-3 py-2 text-[15px] text-warn">I guessed the stress for {guessed.map((w) => `“${w.text}”`).join(", ")} from its spelling.{" "}
               <button type="button" className="font-semibold underline underline-offset-4" onClick={() => openSettingsAt("[data-notes] button")}>Check the high notes</button></p>
           )}
         </div>
@@ -433,7 +433,7 @@ export default function Studio() {
       {move && (
         <section className="card mt-8 pt-4" aria-labelledby="next-h">
           <h2 id="next-h" ref={nextHeadRef} tabIndex={-1} className="text-lg font-semibold text-muted">What next</h2>
-          <p className="mt-1 text-2xl font-semibold">{move.text}</p>
+          <p className="mt-1 text-2xl font-semibold [overflow-wrap:anywhere]">{move.text}</p>
           <div className="mt-3 flex flex-wrap gap-3">
             {move.kind === "advance" && <button className="btn btn-primary" onClick={() => setStep(move.to)}>Go to step {stepById(move.to).n}</button>}
             {move.kind === "back" && <button className="btn btn-primary" onClick={() => setStep(move.to)}>Go back to step {stepById(move.to).n}</button>}
@@ -473,7 +473,7 @@ export default function Studio() {
               <li key={p.id} className="flex items-center gap-2">
                 <button aria-pressed={p.id === phrase?.id} disabled={busy}
                   onClick={() => { setPhraseId(p.id); setResult(null); setPhase("idle"); }}
-                  className={`min-h-12 flex-1 rounded-full border-2 px-5 py-2 text-left text-lg ${p.id === phrase?.id ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>
+                  className={`min-h-12 min-w-0 flex-1 rounded-full [overflow-wrap:anywhere] border-2 px-5 py-2 text-left text-lg ${p.id === phrase?.id ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>
                   {p.text}
                 </button>
                 {st.phrases.length > 1 && (
@@ -527,11 +527,11 @@ export default function Studio() {
                 <div className="mt-2 flex flex-wrap gap-2" data-notes>
                   {composed.syllables.map((s, i) => (
                     <button key={i} type="button" disabled={busy} onClick={() => toggleHigh(i)}
-                      className={`chip border-2 ${s.high ? "border-high bg-high-soft text-high" : "border-low bg-low-soft text-low"}`}>{s.text}{" "}<span className="ml-1 text-sm font-normal">{s.high ? "high" : "low"}</span><span className="sr-only"> note. Switch to {s.high ? "low" : "high"}.</span></button>
+                      className={`chip max-w-full border-2 [overflow-wrap:anywhere] ${s.high ? "border-high bg-high-soft text-high" : "border-low bg-low-soft text-low"}`}>{s.text}{" "}<span className="ml-1 text-sm font-normal">{s.high ? "high" : "low"}</span><span className="sr-only"> note. Switch to {s.high ? "low" : "high"}.</span></button>
                   ))}
                   {phrase?.high && <button className="text-[15px] font-semibold underline" onClick={() => update((s) => ({ ...s, phrases: s.phrases.map((p) => (p.id === phrase.id ? { ...p, high: undefined } : p)) }))}>Reset to natural stress</button>}
                 </div>
-                {guessed.length > 0 && <p className="mt-2 bg-warn-soft px-3 py-2 text-[15px] text-warn">I guessed the stress for {guessed.map((w) => `“${w.text}”`).join(", ")} from its spelling. Say it aloud and tap a syllable if the high note is in the wrong place.</p>}
+                {guessed.length > 0 && <p className="mt-2 bg-warn-soft [overflow-wrap:anywhere] px-3 py-2 text-[15px] text-warn">I guessed the stress for {guessed.map((w) => `“${w.text}”`).join(", ")} from its spelling. Say it aloud and tap a syllable if the high note is in the wrong place.</p>}
               </div>
             )}
 
