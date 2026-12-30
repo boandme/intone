@@ -104,6 +104,7 @@ describe("short forms, fractions and units", () => {
     expect(t("1 lb")).toBe("one pound");
     expect(t("50 mph")).toBe("fifty miles per hour");
     expect(t("100 °F")).toBe("one hundred degrees");
+    expect(t("20 mins, 2 hrs, 1 ft, 6 ft, 8 oz")).toBe("twenty minutes two hours one foot six feet eight ounces");
     expect(t("10 a.m.")).toBe("ten ay em");
     expect(t("Apt 4B")).toBe("Apt four B");
   });

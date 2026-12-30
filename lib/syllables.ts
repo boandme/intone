@@ -142,7 +142,7 @@ const decade = (century: number, tens: number) => `${numberWords(century)} ${TEN
 const SPOKEN: Record<string, string> = { dr: "doctor", mr: "mister", mrs: "missus", ok: "okay", tv: "tee vee" };
 
 const FRACTION: Record<string, string> = { "2": "half", "3": "third", "4": "quarter" };
-const UNITS: Record<string, string> = { mg: "milligrams", kg: "kilos", km: "kilometers", cm: "centimeters", mm: "millimeters", ml: "milliliters", lb: "pounds", lbs: "pounds", mph: "miles per hour", "°": "degrees" };
+const UNITS: Record<string, string> = { mg: "milligrams", kg: "kilos", km: "kilometers", cm: "centimeters", mm: "millimeters", ml: "milliliters", lb: "pounds", lbs: "pounds", mph: "miles per hour", oz: "ounces", hr: "hours", hrs: "hours", min: "minutes", mins: "minutes", ft: "feet", "°": "degrees" };
 
 /** MIT works on short phrases; a longer one would lose its end from the melody, so the studio asks for a shorter one. */
 export const MAX_WORDS = 16;
@@ -165,10 +165,10 @@ export function tokenize(text: string): string[] {
     .replace(/(?<=\d\s?)\+(?=\s?\d)/g, " plus ")
     .replace(/\b(\d{1,3})x(?=\s|$)/g, "$1 times")
     // units after a number, as they are said: "5 mg" is "five milligrams", "50 mph" "fifty miles per hour", "100 °F" "one hundred degrees"
-    .replace(/(\d)\s?(mg|kg|km|cm|mm|ml|lbs?|mph|°[CF]?)(?![A-Za-z])/g, (m, d, u: string, at: number, all: string) => {
+    .replace(/(\d)\s?(mg|kg|km|cm|mm|ml|lbs?|oz|mph|hrs?|mins?|ft|°[CF]?)(?![A-Za-z])/g, (m, d, u: string, at: number, all: string) => {
       const unit = UNITS[u.replace(/^°.$/, "°")];
       const one = /(?:^|[^\d.])1$/.test(all.slice(0, at + 1)); // "1 lb" is "one pound"
-      return `${d} ${one ? unit.replace(/s$/, "").replace(/(?<=mile)s(?= per)/, "") : unit}`;
+      return `${d} ${one ? (unit === "feet" ? "foot" : unit.replace(/s$/, "")).replace(/(?<=mile)s(?= per)/, "") : unit}`;
     })
     .replace(/#(\d)/g, "number $1")
     // "the 1800s" is "eighteen hundreds", "the 80s" "the eighties"
