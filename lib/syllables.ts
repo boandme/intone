@@ -129,6 +129,11 @@ export function ordinalWords(n: number): string {
   const o = ORD[last] ?? (last.endsWith("y") ? last.slice(0, -1) + "ieth" : last + "th");
   return [...w, o].join(" ");
 }
+/** Four digits from 1100 to 2099 read as a year: "nineteen eighty five", "nineteen hundred", "two thousand five", "twenty twenty six". */
+export function yearWords(century: number, y: number): string {
+  if (century === 20 && y < 10) return "two thousand" + (y ? " " + ONES[y] : "");
+  return `${numberWords(century)} ${y === 0 ? "hundred" : y < 10 ? "oh " + ONES[y] : numberWords(y)}`;
+}
 /** "1990s" is "nineteen nineties". */
 const decade = (century: number, tens: number) => `${numberWords(century)} ${TENS[tens].slice(0, -1)}ies`;
 
@@ -155,6 +160,8 @@ export function tokenize(text: string): string[] {
     // a height: "5'6"" is "five foot six", "6'" is "six feet"
     .replace(/\b(\d)'\s?(\d{1,2})(?:"|'')?/g, (_, f, i) => `${numberWords(Number(f))} foot ${numberWords(Number(i))}`)
     .replace(/\b(\d)'(?![A-Za-z])/g, (_, f) => `${numberWords(Number(f))} ${f === "1" ? "foot" : "feet"}`)
+    // a year, as it is said: "1985" is "nineteen eighty five" (not "one thousand nine hundred eighty five"), "1905" "nineteen oh five", "2026" "twenty twenty six"
+    .replace(/\b(1[1-9]|20)(\d{2})\b/g, (_, c: string, y: string) => yearWords(Number(c), Number(y)))
     .replace(/\b\d{1,4}\b/g, (d) => numberWords(Number(d)))
     .replace(/\b(Dr|Mr|Mrs|OK|TV)\b\.?/gi, (_, w: string) => SPOKEN[w.toLowerCase()])
     // "St." before a name is Saint ("St. Louis"), after one it is Street ("Oak St.")

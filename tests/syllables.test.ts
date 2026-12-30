@@ -26,6 +26,17 @@ describe("ordinals, money, percents, decimals, am/pm, decades", () => {
     expect(tokenize("It is 7am").join(" ")).toBe("It is seven ay em");
     expect(tokenize("the 1990s").join(" ")).toBe("the nineteen nineties");
   });
+  it("a four-digit year is sung as it is said", () => {
+    expect(tokenize("I was born in 1952").join(" ")).toBe("I was born in nineteen fifty two");
+    expect(tokenize("June 1905").join(" ")).toBe("June nineteen oh five");
+    expect(tokenize("in 1900").join(" ")).toBe("in nineteen hundred");
+    expect(tokenize("since 2003").join(" ")).toBe("since two thousand three");
+    expect(tokenize("in 2000").join(" ")).toBe("in two thousand");
+    expect(tokenize("Happy 2026").join(" ")).toBe("Happy twenty twenty six");
+    expect(tokenize("1,500 steps").join(" ")).toBe("fifteen hundred steps");
+    expect(tokenize("$1500 rent").join(" ")).toBe("one thousand five hundred dollars rent");
+    expect(tokenize("1000 steps").join(" ")).toBe("one thousand steps");
+  });
 });
 
 describe("splitting a two-sound vowel pair", () => {
