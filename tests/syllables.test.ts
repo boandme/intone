@@ -36,6 +36,8 @@ describe("ordinals, money, percents, decimals, am/pm, decades", () => {
     expect(tokenize("1,500 steps").join(" ")).toBe("fifteen hundred steps");
     expect(tokenize("$1500 rent").join(" ")).toBe("one thousand five hundred dollars rent");
     expect(tokenize("1000 steps").join(" ")).toBe("one thousand steps");
+    expect(tokenize("10,000 steps a day").join(" ")).toBe("ten thousand steps a day");
+    expect(tokenize("I won $25,000").join(" ")).toBe("I won twenty five thousand dollars");
   });
 });
 
