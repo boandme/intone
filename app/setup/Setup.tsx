@@ -1,6 +1,6 @@
 "use client";
 import { BASE_PATH } from "@/lib/api-client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { encodePlan, DEFAULT_SETTINGS, type Phrase } from "@/lib/store";
 import { STEPS, type StepId } from "@/lib/steps";
 import { VOICE_PRESETS, noteName } from "@/lib/notes";
@@ -19,6 +19,16 @@ export default function Setup() {
   const [base, setBase] = useState(DEFAULT_SETTINGS.base);
   const [pitch, setPitch] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const linkRef = useRef<HTMLTextAreaElement>(null);
+  // where the browser won't copy (no clipboard access, or it was refused), select the link so it can be copied by hand
+  const copyLink = async () => {
+    try {
+      if (!navigator.clipboard) throw new Error("no clipboard");
+      await navigator.clipboard.writeText(link);
+      setCopyFailed(false); setCopied(true); setTimeout(() => setCopied(false), 2000);
+    } catch { setCopyFailed(true); linkRef.current?.focus(); linkRef.current?.select(); }
+  };
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin + BASE_PATH), []);
 
@@ -81,11 +91,12 @@ export default function Setup() {
             {link ? (
               <>
                 <label htmlFor="lnk" className="sr-only">Practice link</label>
-                <textarea id="lnk" readOnly value={link} rows={4} className="mt-2 w-full break-all border border-ink bg-paper px-3 py-2 font-mono text-xs" />
+                <textarea id="lnk" ref={linkRef} readOnly value={link} rows={4} className="mt-2 w-full break-all border border-ink bg-paper px-3 py-2 font-mono text-xs" />
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button className="btn btn-primary" onClick={() => { navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? "Copied" : "Copy link"}</button>
+                  <button className="btn btn-primary" onClick={() => void copyLink()}>{copied ? "Copied" : "Copy link"}</button>
                   <a className="btn btn-ghost" href={link}>Open it here</a>
                 </div>
+                {copyFailed && <p className="mt-2 text-[15px]" role="status">This browser didn&apos;t allow copying. The link above is selected: copy it with Ctrl+C (Command+C on a Mac), or press and hold it on a phone.</p>}
               </>
             ) : <p className="mt-2 text-muted">Add at least one phrase.</p>}
             <p className="mt-3 text-sm text-muted">Opening the link replaces the phrase list on that device and keeps its practice history.</p>
