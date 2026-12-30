@@ -39,6 +39,21 @@ describe("ordinals, money, percents, decimals, am/pm, decades", () => {
     expect(tokenize("10,000 steps a day").join(" ")).toBe("ten thousand steps a day");
     expect(tokenize("I won $25,000").join(" ")).toBe("I won twenty five thousand dollars");
   });
+  it("keeps every word apart: cents, millions, decades, room letters, & and # (each was one unreadable word, or lost)", () => {
+    expect(tokenize("It costs $1.50").join(" ")).toBe("It costs one dollar fifty");
+    expect(tokenize("$12.99 each").join(" ")).toBe("twelve dollars ninety nine each");
+    expect(tokenize("$5.00").join(" ")).toBe("five dollars");
+    expect(tokenize("1,000,000 thanks").join(" ")).toBe("one million thanks");
+    expect(tokenize("the 1800s").join(" ")).toBe("the eighteen hundreds");
+    expect(tokenize("back in the '60s").join(" ")).toBe("back in the sixties");
+    expect(tokenize("the 80s").join(" ")).toBe("the eighties");
+    expect(tokenize("in the 1990s").join(" ")).toBe("in the nineteen nineties");
+    expect(tokenize("Apt 4B please").join(" ")).toBe("Apt four B please");
+    expect(tokenize("Rock & roll").join(" ")).toBe("Rock and roll");
+    expect(tokenize("#1 fan").join(" ")).toBe("number one fan");
+    expect(tokenize("2pm").join(" ")).toBe("two pee em");
+    expect(tokenize("5th").join(" ")).toBe("fifth");
+  });
 });
 
 describe("splitting a two-sound vowel pair", () => {

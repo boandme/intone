@@ -114,12 +114,13 @@ export function stressPattern(arpabet: string): Stress[] {
 
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-/** Whole numbers up to 999,999 as words, so "I need 2 pills" is sung "I need two pills" instead of losing the number. */
+/** Whole numbers up to 999,999,999 as words, so "I need 2 pills" is sung "I need two pills" instead of losing the number. */
 export function numberWords(n: number): string {
   if (n < 20) return ONES[n];
   if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
   if (n < 1000) return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + numberWords(n % 100) : "");
-  return numberWords(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + numberWords(n % 1000) : "");
+  if (n < 1e6) return numberWords(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + numberWords(n % 1000) : "");
+  return numberWords(Math.floor(n / 1e6)) + " million" + (n % 1e6 ? " " + numberWords(n % 1e6) : "");
 }
 const ORD: Record<string, string> = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
 /** "80th" is "eightieth", "21st" "twenty first": the last word of the number becomes its ordinal. */
@@ -149,10 +150,17 @@ export function tokenize(text: string): string[] {
     .replace(/[\u2018\u2019]/g, "'")
     // phone and emergency numbers are said digit by digit ("call 911" is "nine one one", not "nine hundred eleven")
     .replace(/\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|\b\d{3}[-.]\d{4}\b|(?<=\b(?:call|dial|ring|phone)\s+)\d{3}\b|\b911\b/gi, (n: string) => [...n.replace(/\D/g, "")].map((x) => ONES[Number(x)]).join(" "))
-    .replace(/\b(\d{1,3}),(\d{3})\b/g, "$1$2")
+    .replace(/\b\d{1,3}(?:,\d{3})+\b/g, (n: string) => n.replace(/,/g, ""))
+    .replace(/&/g, " and ")
+    .replace(/#(\d)/g, "number $1")
+    // "the 1800s" is "eighteen hundreds", "the 80s" "the eighties"
+    .replace(/\b(1[1-9])00'?s\b/g, (_, c) => `${numberWords(Number(c))} hundreds`)
+    .replace(/(?<![\d$])'?([2-9])0'?s\b/g, (_, t) => `${TENS[Number(t)].slice(0, -1)}ies`)
     .replace(/\b(1[0-9])([1-9])0'?s\b/g, (_, c, t) => decade(Number(c), Number(t)))
     .replace(/\b(\d{1,4})(st|nd|rd|th)\b/gi, (_, d) => ordinalWords(Number(d)))
-    .replace(/\$(\d{1,6})\b/g, (_, d) => `${numberWords(Number(d))} ${Number(d) === 1 ? "dollar" : "dollars"}`)
+    // "$1.50" is "one dollar fifty"
+    .replace(/\$(\d{1,9})\.(\d{2})\b/g, (_, d, c) => `${numberWords(Number(d))} ${Number(d) === 1 ? "dollar" : "dollars"}${Number(c) ? " " + numberWords(Number(c)) : ""}`)
+    .replace(/\$(\d{1,9})\b/g, (_, d) => `${numberWords(Number(d))} ${Number(d) === 1 ? "dollar" : "dollars"}`)
     .replace(/\b(\d{1,4})\s?%/g, (_, d) => `${numberWords(Number(d))} percent`)
     .replace(/\b(\d{1,4})\.(\d{1,3})\b/g, (_, a, b: string) => `${numberWords(Number(a))} point ${[...b].map((x) => ONES[Number(x)]).join(" ")}`)
     .replace(/\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\b\.?/gi, (_, h, m, ap: string) => `${numberWords(Number(h))}${m && Number(m) ? (Number(m) < 10 ? " oh " : " ") + numberWords(Number(m)) : ""} ${ap.toLowerCase() === "a" ? "ay" : "pee"} em`)
@@ -162,7 +170,9 @@ export function tokenize(text: string): string[] {
     .replace(/\b(\d)'(?![A-Za-z])/g, (_, f) => `${numberWords(Number(f))} ${f === "1" ? "foot" : "feet"}`)
     // a year, as it is said: "1985" is "nineteen eighty five" (not "one thousand nine hundred eighty five"), "1905" "nineteen oh five", "2026" "twenty twenty six"
     .replace(/\b(1[1-9]|20)(\d{2})\b/g, (_, c: string, y: string) => yearWords(Number(c), Number(y)))
-    .replace(/\b\d{1,6}\b/g, (d) => numberWords(Number(d)))
+    // a number with a letter after it, as in "Apt 4B" or "Bus 42A": "four B"
+    .replace(/\b(\d{1,4})([A-Za-z])\b/g, (_, d, l: string) => `${numberWords(Number(d))} ${l.toUpperCase()}`)
+    .replace(/\b\d{1,9}\b/g, (d) => numberWords(Number(d)))
     .replace(/\b(Dr|Mr|Mrs|OK|TV)\b\.?/gi, (_, w: string) => SPOKEN[w.toLowerCase()])
     // "St." before a name is Saint ("St. Louis"), after one it is Street ("Oak St.")
     .replace(/\bSt\.?(?=\s+[A-Z])/g, "Saint")
