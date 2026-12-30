@@ -199,7 +199,9 @@ export function analyzePhrase(text: string, dict: Dict, highOverride?: number[])
   const words: WordInfo[] = [];
   tokens.forEach((tok, wi) => {
     const key = tok.toLowerCase();
-    const pron = dict[key];
+    // a capital "A" after the first word is the letter ("vitamin A", "Plan A", "Apt 4A"), said "ay" and stressed, not the article
+    const letterA = tok === "A" && wi > 0;
+    const pron = letterA ? "EY1" : dict[key];
     let stress: Stress[];
     let source: WordInfo["source"] = "dictionary";
     if (pron) stress = stressPattern(pron);
@@ -209,7 +211,7 @@ export function analyzePhrase(text: string, dict: Dict, highOverride?: number[])
       stress = Array.from({ length: n }, (_, i) => ((n <= 2 ? i === 0 : i === n - 2) ? 1 : 0) as Stress);
     }
     if (stress.length === 0) stress = [1];
-    const func = FUNCTION_WORDS.has(key) && tokens.length > 1;
+    const func = !letterA && FUNCTION_WORDS.has(key) && tokens.length > 1;
     // "doesn't", "didn't", "couldn't": the second syllable is the "n't" ("does-n't", not "do-esn't")
     const nt = /^(.+)(n't)$/i.exec(tok);
     let chunks = nt && stress.length === 2 ? [nt[1], nt[2]] : splitWritten(tok, stress.length);

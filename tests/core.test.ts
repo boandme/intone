@@ -21,6 +21,12 @@ describe("syllables and stress", () => {
     expect(hl("I need the bathroom")).toBe("LHLHL");
   });
   it("raises something when every word is a function word", () => expect(hl("I am")).toContain("H"));
+  it("sings a capital A after the first word as the letter, high (vitamin A), and the article a low", () => {
+    expect(hl("I need vitamin A")).toBe("LHHLLH");
+    expect(hl("Plan A")).toBe("HH");
+    expect(hl("A cup of tea")).toBe("LHLH");
+    expect(hl("I want a coffee")).toBe("LHLHL");
+  });
   it("splits written words for display", () => {
     expect(splitWritten("coffee", 2)).toEqual(["cof", "fee"]);
     expect(splitWritten("banana", 3)).toEqual(["ba", "na", "na"]);
