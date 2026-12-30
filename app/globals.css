@@ -37,10 +37,10 @@
 }
 
 html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 @layer base {
   :focus-visible { outline: 3px solid var(--color-low); outline-offset: 3px; }
-  h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; }
 }
 .tabular { font-variant-numeric: tabular-nums; }
 /* A section on the sheet: a double bar line above, no box. */
