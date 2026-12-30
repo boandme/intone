@@ -141,6 +141,9 @@ const decade = (century: number, tens: number) => `${numberWords(century)} ${TEN
 /** Spoken forms for written short forms that a dictionary lookup would get wrong. */
 const SPOKEN: Record<string, string> = { dr: "doctor", mr: "mister", mrs: "missus", ok: "okay", tv: "tee vee" };
 
+const FRACTION: Record<string, string> = { "2": "half", "3": "third", "4": "quarter" };
+const UNITS: Record<string, string> = { mg: "milligrams", kg: "kilos", km: "kilometers", cm: "centimeters", mm: "millimeters", ml: "milliliters", lb: "pounds", lbs: "pounds", mph: "miles per hour", "°": "degrees" };
+
 /** MIT works on short phrases; a longer one would lose its end from the melody, so the studio asks for a shorter one. */
 export const MAX_WORDS = 16;
 
@@ -152,6 +155,21 @@ export function tokenize(text: string): string[] {
     .replace(/\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|\b\d{3}[-.]\d{4}\b|(?<=\b(?:call|dial|ring|phone)\s+)\d{3}\b|\b911\b/gi, (n: string) => [...n.replace(/\D/g, "")].map((x) => ONES[Number(x)]).join(" "))
     .replace(/\b\d{1,3}(?:,\d{3})+\b/g, (n: string) => n.replace(/,/g, ""))
     .replace(/&/g, " and ")
+    // dotted short forms: "e.g." is "for example", "i.e." "that is"
+    .replace(/\be\.g\.?(?![A-Za-z])/gi, "for example")
+    .replace(/\bi\.e\.?(?![A-Za-z])/gi, "that is")
+    // simple fractions: "1 1/2" is "one and a half", "1/2" "one half", "3/4" "three quarters" (other slashes stay word breaks, as in dates)
+    .replace(/\b(\d{1,3}) ([123])\/([234])\b/g, (m, w, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(w))} and ${n === "1" ? "a" : numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
+    .replace(/\b([123])\/([234])\b/g, (m, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
+    // "2 + 2" is "two plus two", "3x a day" "three times a day"
+    .replace(/(?<=\d\s?)\+(?=\s?\d)/g, " plus ")
+    .replace(/\b(\d{1,3})x(?=\s|$)/g, "$1 times")
+    // units after a number, as they are said: "5 mg" is "five milligrams", "50 mph" "fifty miles per hour", "100 °F" "one hundred degrees"
+    .replace(/(\d)\s?(mg|kg|km|cm|mm|ml|lbs?|mph|°[CF]?)(?![A-Za-z])/g, (m, d, u: string, at: number, all: string) => {
+      const unit = UNITS[u.replace(/^°.$/, "°")];
+      const one = /(?:^|[^\d.])1$/.test(all.slice(0, at + 1)); // "1 lb" is "one pound"
+      return `${d} ${one ? unit.replace(/s$/, "").replace(/(?<=mile)s(?= per)/, "") : unit}`;
+    })
     .replace(/#(\d)/g, "number $1")
     // "the 1800s" is "eighteen hundreds", "the 80s" "the eighties"
     .replace(/\b(1[1-9])00'?s\b/g, (_, c) => `${numberWords(Number(c))} hundreds`)
@@ -173,6 +191,7 @@ export function tokenize(text: string): string[] {
     // a number with a letter after it, as in "Apt 4B" or "Bus 42A": "four B"
     .replace(/\b(\d{1,4})([A-Za-z])\b/g, (_, d, l: string) => `${numberWords(Number(d))} ${l.toUpperCase()}`)
     .replace(/\b\d{1,9}\b/g, (d) => numberWords(Number(d)))
+    .replace(/\b(?:[A-Za-z]\.){2,}(?![A-Za-z])/g, (m: string) => m.replace(/\./g, " ")) // "U.S.A." letter by letter; "U.S." is not the word "us"
     .replace(/\b(Dr|Mr|Mrs|OK|TV)\b\.?/gi, (_, w: string) => SPOKEN[w.toLowerCase()])
     // "St." before a name is Saint ("St. Louis"), after one it is Street ("Oak St.")
     .replace(/\bSt\.?(?=\s+[A-Z])/g, "Saint")

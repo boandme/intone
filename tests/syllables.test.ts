@@ -87,3 +87,30 @@ describe("phrases made only of short words", () => {
     expect(high("Thank you")).toEqual(["Thank"]);
   });
 });
+
+describe("short forms, fractions and units", () => {
+  it("are sung as they are said", () => {
+    const t = (s: string) => tokenize(s).join(" ");
+    expect(t("the U.S. army")).toBe("the U S army");
+    expect(t("U.S.A.")).toBe("U S A");
+    expect(t("e.g. tea")).toBe("for example tea");
+    expect(t("1/2 cup")).toBe("one half cup");
+    expect(t("1 1/2 cups")).toBe("one and a half cups");
+    expect(t("3/4")).toBe("three quarters");
+    expect(t("12/25")).toBe("twelve twenty five");
+    expect(t("2 + 2")).toBe("two plus two");
+    expect(t("3x a day")).toBe("three times a day");
+    expect(t("5 mg")).toBe("five milligrams");
+    expect(t("1 lb")).toBe("one pound");
+    expect(t("50 mph")).toBe("fifty miles per hour");
+    expect(t("100 °F")).toBe("one hundred degrees");
+    expect(t("10 a.m.")).toBe("ten ay em");
+    expect(t("Apt 4B")).toBe("Apt four B");
+  });
+  it("sing each letter of a dotted short form high", () => {
+    const D = dictionary as Record<string, string>;
+    const s = analyzePhrase("the U.S. army", D).syllables;
+    expect(s.map((x) => x.text)).toEqual(["the", "U", "S", "ar", "my"]);
+    expect(s.filter((x) => x.high).map((x) => x.text)).toEqual(["U", "S", "ar"]);
+  });
+});
