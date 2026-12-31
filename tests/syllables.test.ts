@@ -62,6 +62,9 @@ describe("ordinals, money, percents, decimals, am/pm, decades", () => {
     expect(tokenize("€5 please").join(" ")).toBe("five euros please");
     expect(tokenize("€1 each").join(" ")).toBe("one euro each");
     expect(tokenize("£1.50").join(" ")).toBe("one pound fifty");
+    expect(tokenize("only $0.99").join(" ")).toBe("only ninety nine cents");
+    expect(tokenize("€0.01").join(" ")).toBe("one cent");
+    expect(tokenize("£0.50").join(" ")).toBe("fifty pence");
   });
   it("keeps every word apart: cents, millions, decades, room letters, & and # (each was one unreadable word, or lost)", () => {
     expect(tokenize("It costs $1.50").join(" ")).toBe("It costs one dollar fifty");
@@ -125,6 +128,10 @@ describe("short forms, fractions and units", () => {
     expect(t("3/4/2026")).toBe("three four twenty twenty six");
     expect(t("the 1910s, the 2000s and the 2010s")).toBe("the nineteen tens the two thousands and the twenty tens");
     expect(t("2 + 2")).toBe("two plus two");
+    expect(t("-5 degrees")).toBe("minus five degrees");
+    expect(t("it was -2.5 today")).toBe("it was minus two point five today");
+    expect(t("9-5")).toBe("nine five");
+    expect(t("Covid-19")).toBe("Covid nineteen");
     expect(t("3x a day")).toBe("three times a day");
     expect(t("5 mg")).toBe("five milligrams");
     expect(t("1 lb")).toBe("one pound");

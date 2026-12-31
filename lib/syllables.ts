@@ -170,6 +170,8 @@ export function tokenize(text: string): string[] {
     .replace(/(?<![\d/])\b([123])\/([234])\b(?!\/)/g, (m, n, d) => (Number(n) < Number(d) ? `${numberWords(Number(n))} ${FRACTION[d]}${n === "1" ? "" : "s"}` : m))
     // "2 + 2" is "two plus two", "3x a day" "three times a day"
     .replace(/(?<=\d\s?)\+(?=\s?\d)/g, " plus ")
+    // a sign before a number is said: "-5 degrees" is "minus five degrees" (a dash between numbers, as in "9-5", stays a break)
+    .replace(/(?<![\w.,\-\u2212])[-\u2212](?=\d)/g, "minus ")
     .replace(/\b(\d{1,3})x(?=\s|$)/g, "$1 times")
     // units after a number, as they are said: "5 mg" is "five milligrams", "50 mph" "fifty miles per hour", "100 °F" "one hundred degrees"
     .replace(/(\d)\s?(mg|kg|km|cm|mm|ml|lbs?|oz|mph|hrs?|mins?|ft|°[CF]?)(?![A-Za-z])/g, (m, d, u: string, at: number, all: string) => {
@@ -186,6 +188,8 @@ export function tokenize(text: string): string[] {
     .replace(/\b(\d{1,4})(st|nd|rd|th)\b/gi, (_, d) => ordinalWords(Number(d)))
     // "$1.5 million" is "one point five million dollars"; "$1.50" is "one dollar fifty", "€5" "five euros", "£2" "two pounds"
     .replace(/([$€£])(\d{1,4})(?:\.(\d{1,2}))?\s?(thousand|million|billion|trillion)\b/gi, (_, c: string, d, f: string | undefined, sc: string) => `${numberWords(Number(d))}${f ? " point " + [...f].map((x) => ONES[Number(x)]).join(" ") : ""} ${sc.toLowerCase()} ${CURRENCY[c][1]}`)
+    // under one: "$0.99" is "ninety nine cents", "£0.50" "fifty pence"
+    .replace(/([$€£])0?\.(\d{2})\b/g, (_, c: string, ct: string) => `${numberWords(Number(ct))} ${c === "£" ? (Number(ct) === 1 ? "penny" : "pence") : Number(ct) === 1 ? "cent" : "cents"}`)
     .replace(/([$€£])(\d{1,9})\.(\d{2})\b/g, (_, c: string, d, ct) => `${numberWords(Number(d))} ${CURRENCY[c][Number(d) === 1 ? 0 : 1]}${Number(ct) ? " " + numberWords(Number(ct)) : ""}`)
     .replace(/([$€£])(\d{1,9})\b/g, (_, c: string, d) => `${numberWords(Number(d))} ${CURRENCY[c][Number(d) === 1 ? 0 : 1]}`)
     .replace(/\b(\d{1,4})\s?%/g, (_, d) => `${numberWords(Number(d))} percent`)
