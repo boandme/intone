@@ -147,6 +147,8 @@ const FRACTION: Record<string, string> = { "2": "half", "3": "third", "4": "quar
 const UNITS: Record<string, string> = { mg: "milligrams", kg: "kilos", km: "kilometers", cm: "centimeters", mm: "millimeters", ml: "milliliters", lb: "pounds", lbs: "pounds", mph: "miles per hour", oz: "ounces", hr: "hours", hrs: "hours", min: "minutes", mins: "minutes", ft: "feet", "°": "degrees" };
 
 /** MIT works on short phrases; a longer one would lose its end from the melody, so the studio asks for a shorter one. */
+const CURRENCY: Record<string, [string, string]> = { $: ["dollar", "dollars"], "€": ["euro", "euros"], "£": ["pound", "pounds"] };
+
 export const MAX_WORDS = 16;
 
 export function tokenize(text: string): string[] {
@@ -182,9 +184,10 @@ export function tokenize(text: string): string[] {
     .replace(/\b(1[0-9]|20)([1-9])0'?s\b/g, (_, c, t) => decade(Number(c), Number(t)))
     .replace(/\b2000'?s\b/g, "two thousands")
     .replace(/\b(\d{1,4})(st|nd|rd|th)\b/gi, (_, d) => ordinalWords(Number(d)))
-    // "$1.50" is "one dollar fifty"
-    .replace(/\$(\d{1,9})\.(\d{2})\b/g, (_, d, c) => `${numberWords(Number(d))} ${Number(d) === 1 ? "dollar" : "dollars"}${Number(c) ? " " + numberWords(Number(c)) : ""}`)
-    .replace(/\$(\d{1,9})\b/g, (_, d) => `${numberWords(Number(d))} ${Number(d) === 1 ? "dollar" : "dollars"}`)
+    // "$1.5 million" is "one point five million dollars"; "$1.50" is "one dollar fifty", "€5" "five euros", "£2" "two pounds"
+    .replace(/([$€£])(\d{1,4})(?:\.(\d{1,2}))?\s?(thousand|million|billion|trillion)\b/gi, (_, c: string, d, f: string | undefined, sc: string) => `${numberWords(Number(d))}${f ? " point " + [...f].map((x) => ONES[Number(x)]).join(" ") : ""} ${sc.toLowerCase()} ${CURRENCY[c][1]}`)
+    .replace(/([$€£])(\d{1,9})\.(\d{2})\b/g, (_, c: string, d, ct) => `${numberWords(Number(d))} ${CURRENCY[c][Number(d) === 1 ? 0 : 1]}${Number(ct) ? " " + numberWords(Number(ct)) : ""}`)
+    .replace(/([$€£])(\d{1,9})\b/g, (_, c: string, d) => `${numberWords(Number(d))} ${CURRENCY[c][Number(d) === 1 ? 0 : 1]}`)
     .replace(/\b(\d{1,4})\s?%/g, (_, d) => `${numberWords(Number(d))} percent`)
     .replace(/\b(\d{1,4})\.(\d{1,3})\b/g, (_, a, b: string) => `${numberWords(Number(a))} point ${[...b].map((x) => ONES[Number(x)]).join(" ")}`)
     .replace(/\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\b\.?/gi, (_, h, m, ap: string) => `${numberWords(Number(h))}${m && Number(m) ? (Number(m) < 10 ? " oh " : " ") + numberWords(Number(m)) : ""} ${ap.toLowerCase() === "a" ? "ay" : "pee"} em`)

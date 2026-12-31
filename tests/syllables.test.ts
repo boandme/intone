@@ -56,6 +56,13 @@ describe("ordinals, money, percents, decimals, am/pm, decades", () => {
     expect(tokenize("10,000 steps a day").join(" ")).toBe("ten thousand steps a day");
     expect(tokenize("I won $25,000").join(" ")).toBe("I won twenty five thousand dollars");
   });
+  it("says money as it is said: a scale word comes before the currency, and euros and pounds are named", () => {
+    expect(tokenize("$1.5 million").join(" ")).toBe("one point five million dollars");
+    expect(tokenize("$3 million budget").join(" ")).toBe("three million dollars budget");
+    expect(tokenize("€5 please").join(" ")).toBe("five euros please");
+    expect(tokenize("€1 each").join(" ")).toBe("one euro each");
+    expect(tokenize("£1.50").join(" ")).toBe("one pound fifty");
+  });
   it("keeps every word apart: cents, millions, decades, room letters, & and # (each was one unreadable word, or lost)", () => {
     expect(tokenize("It costs $1.50").join(" ")).toBe("It costs one dollar fifty");
     expect(tokenize("$12.99 each").join(" ")).toBe("twelve dollars ninety nine each");
