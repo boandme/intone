@@ -51,34 +51,28 @@ export default function PhraseSheet() {
   const keyLine = anySheet ? sheetFor(anySheet, base) : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="no-print">
-        <h1 className="text-4xl font-semibold">Phrase sheet</h1>
-        <p className="mt-2 max-w-3xl text-lg text-muted">
-          The phrases written as music, at the low note and pace that suit the singer, to sing from on paper: away from the screen, at the
-          kitchen table, or with a family member who reads music.
-        </p>
-        <div className="mt-6 grid gap-6 border-t-2 border-ink pt-6 md:grid-cols-3">
+    <div>
+      {/* the music stand: every setting in one strip on the low note's field, above the page */}
+      <div className="no-print z-30 bg-low text-white md:sticky md:top-0">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-x-6 gap-y-3 px-4 py-3">
           <div>
-            <label className="block font-semibold" htmlFor="sh-voice">Low note</label>
-            <select id="sh-voice" className="mt-2 min-h-12 w-full rounded border-2 border-line bg-white px-4" value={base} onChange={(e) => setBase(Number(e.target.value))}>
+            <label className="block text-[15px] font-semibold" htmlFor="sh-voice">Low note</label>
+            <select id="sh-voice" className="mt-1 min-h-11 rounded border-2 border-white bg-white px-3 text-ink" value={base} onChange={(e) => setBase(Number(e.target.value))}>
               {voices.map((v) => <option key={v.label} value={v.base}>{v.label} ({noteName(v.base)})</option>)}
             </select>
-            <p className="mt-1 text-[15px] text-muted">The high note is a minor third above. &ldquo;Find my note&rdquo; in the studio measures it.</p>
           </div>
           <fieldset>
-            <legend className="font-semibold">Pace</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <legend className="text-[15px] font-semibold">Pace, {Math.round(sps * 60)} beats a minute</legend>
+            <div className="mt-1 flex flex-wrap gap-1">
               {PACES.map((p) => (
                 <button key={p.sps} type="button" aria-pressed={sps === p.sps} onClick={() => setSps(p.sps)}
-                  className={`min-h-12 rounded border-2 px-5 ${sps === p.sps ? "border-ink bg-ink font-semibold text-white" : "border-line bg-white hover:border-ink"}`}>{p.label}</button>
+                  className={`min-h-11 rounded border-2 border-white px-4 ${sps === p.sps ? "bg-white font-semibold text-low" : "hover:underline"}`}>{p.label}</button>
               ))}
             </div>
-            <p className="mt-1 text-[15px] text-muted">{Math.round(sps * 60)} beats a minute, one syllable a beat.</p>
           </fieldset>
-          <details className="self-start" open={st.phrases.length <= 4 ? true : undefined}>
-            <summary className="flex min-h-12 cursor-pointer items-center font-semibold hover:underline">Phrases on the sheet: {picked.length} of {st.phrases.length}</summary>
-            <ul className="mt-2 space-y-1">
+          <details className="relative">
+            <summary className="flex min-h-11 cursor-pointer items-center rounded border-2 border-white px-4 font-semibold hover:underline">Phrases: {picked.length} of {st.phrases.length}</summary>
+            <ul className="absolute left-0 top-full z-40 mt-1 w-[min(22rem,80vw)] space-y-1 border-[3px] border-ink bg-white p-3 text-ink">
               {st.phrases.map((p) => (
                 <li key={p.id}>
                   <label className="flex min-h-11 items-center gap-3 [overflow-wrap:anywhere]">
@@ -89,21 +83,27 @@ export default function PhraseSheet() {
               ))}
             </ul>
           </details>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <button className="btn btn-primary" onClick={() => window.print()} disabled={!picked.length}>Print the phrase sheet</button>
-          <Link className="font-semibold underline underline-offset-4 hover:decoration-2" href="/studio">Back to the studio</Link>
+          <button className="btn btn-white !min-h-11 sm:ml-auto" onClick={() => window.print()} disabled={!picked.length}>Print the phrase sheet</button>
         </div>
       </div>
 
-      <section aria-labelledby="sheet-h" className="mt-10 print:mt-0">
-        <h2 id="sheet-h" className="text-2xl font-semibold">Songs to sing{st.name ? ` with ${st.name}` : ""}</h2>
+      {/* the page itself, set like the first page of a score */}
+      <div className="mx-auto max-w-5xl px-4 py-10 print:py-0">
+      <header className="no-print border-b-[3px] border-ink pb-6 text-center">
+        <h1 className="text-4xl font-semibold sm:text-5xl">Phrase sheet</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-lg text-muted">
+          The phrases written as music, at the low note and pace that suit the singer, to sing from on paper: away from the screen, at the
+          kitchen table, or with a family member who reads music. The high note is a minor third above the low one; &ldquo;Find my note&rdquo; in the <Link className="font-semibold text-ink underline underline-offset-4 hover:decoration-2" href="/studio">studio</Link> measures it.
+        </p>
+      </header>
+      <section aria-labelledby="sheet-h" className="mt-8 print:mt-0">
+        <h2 id="sheet-h" className="text-center text-2xl font-semibold">Songs to sing{st.name ? ` with ${st.name}` : ""}</h2>
         {keyLine && (
-          <p className="mt-1 text-[17px]">
+          <p className="mt-1 text-center text-[17px]">
             Low note <strong className="text-low">{keyLine.low.name}</strong>, high note <strong className="text-high">{keyLine.high.name}</strong>, {keyLine.clef} clef, {keyLine.bpm} beats a minute.
           </p>
         )}
-        <ol className="mt-3 max-w-3xl list-decimal space-y-1 pl-6 text-[17px]">
+        <ol className="mx-auto mt-3 max-w-3xl list-decimal space-y-1 pl-6 text-[17px]">
           <li>Hum the two notes first: the low one, then the high one a little above it.</li>
           <li>Sing each phrase slowly: <strong className="text-high">bold</strong> syllables on the high note, the rest on the low note, the last one held.</li>
           <li>Tap the table with the left hand once for each syllable, at each green dot.</li>
@@ -125,6 +125,7 @@ export default function PhraseSheet() {
         </div>
         <p className="mt-8 text-[15px] text-muted">Written from the same melody the studio sings. The studio plays unstressed syllables a little shorter than a beat; the sheet writes every syllable as one beat and the held last syllable as two, without bar lines or a time signature, since each phrase is sung as one line. &ldquo;Hear it&rdquo; plays the studio&apos;s guide voice at the chosen note and pace. A practice sheet, not a treatment plan: your speech therapist decides which phrases and which support step to use.</p>
       </section>
+      </div>
     </div>
   );
 }

@@ -72,7 +72,7 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
           </div>
         )}
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-2 px-2 sm:gap-3 sm:px-4">
-          <Link href="/" aria-current={current("/")} className="flex h-11 shrink-0 items-center gap-2 px-1 font-semibold hover:underline max-[359px]:hidden" aria-label="Intone, home"><Logo size={30} /><span className="hidden lg:inline">Intone</span></Link>
+          <Link href="/" aria-current={current("/")} className="flex h-11 shrink-0 items-center gap-2 px-1 font-semibold hover:underline max-[419px]:hidden" aria-label="Intone, home"><Logo size={30} /><span className="hidden lg:inline">Intone</span></Link>
           {play ? (
             <button type="button" onClick={play.onPlay} disabled={play.disabled} aria-pressed={play.playing}
               className="flex h-11 shrink-0 items-center gap-2 bg-ink px-3 font-semibold sm:px-4 text-white hover:bg-black hover:underline disabled:bg-line disabled:text-muted">
