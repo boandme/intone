@@ -46,7 +46,7 @@ export function Bands({ notes, total, interval = 3, active = -1, points, taps, s
       <div className="band band-high" aria-hidden="true" />
       <div className="band band-low" aria-hidden="true" />
       {notes.map((n, k) => {
-        const mid = labelX(bandX(n.start + n.dur / 2, total), (n.text.length * (n.high ? 0.7 : 0.64) * fs) / 2 + 6) / 10;
+        const mid = labelX(bandX(n.start + n.dur / 2, total), (n.text.length * (n.high ? 0.7 : 0.64) * fs) / 2 + 24) / 10;
         const row = rows === 2 ? (k % 2 === 0 ? -1 : 1) : 0;
         const top = (n.high ? highAt : lowAt) + row * rowGap;
         const mark = statuses?.[k] === true ? "ok" : statuses?.[k] === false ? "miss" : undefined;
