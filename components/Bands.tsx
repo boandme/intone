@@ -31,10 +31,12 @@ export function Bands({ notes, total, interval = 3, active = -1, points, taps, s
   const { fs, rows } = labelLayout(notes, total, wanted, minLabel, 1000, BAND_PAD);
   const segs: string[] = [];
   let cur = "";
+  // with two rows of syllables the voice runs under the lower row, so it never strikes a syllable out
+  const under = lineBelow + (rows === 2 ? rowGap : 0);
   const sm = smooth(points ?? []);
   for (const p of sm) {
     if (p.st === null) { if (cur) segs.push(cur); cur = ""; continue; }
-    cur += `${cur ? "L" : "M"}${bandX(p.t, total).toFixed(1)},${bandY(p.st, interval, (highAt + lineBelow) * 10, (lowAt + lineBelow) * 10).toFixed(1)} `;
+    cur += `${cur ? "L" : "M"}${bandX(p.t, total).toFixed(1)},${bandY(p.st, interval, (highAt + under) * 10, (lowAt + under) * 10).toFixed(1)} `;
   }
   if (cur) segs.push(cur);
   const words = notes.map((n) => `${n.text} (${n.high ? "high" : "low"})`).join(", ");
