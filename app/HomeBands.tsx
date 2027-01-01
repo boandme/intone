@@ -65,7 +65,7 @@ export function HomeBands({ demos }: { demos: Demo[] }) {
     <section aria-label="Sing a phrase" className="relative h-[calc(100svh-var(--transport))] min-h-[600px]">
       <Bands notes={d.score.notes} total={d.score.total} interval={d.score.interval} active={active}
         points={voice ? d.points : undefined} taps={voice ? d.taps : undefined}
-        onSyllable={hearOne} wanted={narrow ? 260 : 240} minLabel={narrow ? 150 : 0} maxPx={narrow ? "min(120px, 11svh)" : "min(160px, 19svh)"}
+        onSyllable={hearOne} wanted={narrow ? 260 : 240} minLabel={narrow ? 90 : 0} maxPx={narrow ? "min(120px, 11svh)" : "min(160px, 19svh)"}
         highAt={narrow ? 29 : 31} lowAt={narrow ? 60 : 63} rowGap={narrow ? 5 : 7} lineBelow={narrow ? 4 : 6} className="absolute inset-0"
         title={`${d.text}, as a two-note song: ${d.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}. Touch a syllable to hear it.`}>
         <div className="pointer-events-none absolute inset-x-0 top-0 px-4 pt-5 text-white sm:px-8 sm:pt-8">
