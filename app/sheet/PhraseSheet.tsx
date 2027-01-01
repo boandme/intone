@@ -76,19 +76,19 @@ export default function PhraseSheet() {
             </div>
             <p className="mt-1 text-[15px] text-muted">{Math.round(sps * 60)} beats a minute, one syllable a beat.</p>
           </fieldset>
-          <fieldset>
-            <legend className="font-semibold">Phrases on the sheet</legend>
+          <details className="self-start" open={st.phrases.length <= 4 ? true : undefined}>
+            <summary className="flex min-h-12 cursor-pointer items-center font-semibold hover:underline">Phrases on the sheet: {picked.length} of {st.phrases.length}</summary>
             <ul className="mt-2 space-y-1">
               {st.phrases.map((p) => (
                 <li key={p.id}>
-                  <label className="flex min-h-10 items-center gap-3 [overflow-wrap:anywhere]">
+                  <label className="flex min-h-11 items-center gap-3 [overflow-wrap:anywhere]">
                     <input type="checkbox" className="h-5 w-5 accent-ink" checked={!!chosen[p.id]} onChange={(e) => setChosen((c) => ({ ...c, [p.id]: e.target.checked }))} />
                     {p.text}
                   </label>
                 </li>
               ))}
             </ul>
-          </fieldset>
+          </details>
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <button className="btn btn-primary" onClick={() => window.print()} disabled={!picked.length}>Print the phrase sheet</button>

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { dictionary } from "cmu-pronouncing-dictionary";
+import { analyzePhrase } from "@/lib/syllables";
+import { compose } from "@/lib/compose";
+import { Bands } from "@/components/Bands";
 export const metadata: Metadata = { title: "How it works · Intone" };
 
 const SOURCES = [
@@ -13,10 +17,16 @@ const SOURCES = [
 ];
 
 export default function How() {
+  const gm = compose(analyzePhrase("I need the bathroom", dictionary as Record<string, string>).syllables, 1);
   return (
     <div className="paper-edge"><div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-4xl font-semibold">How Intone works</h1>
       <p className="mt-3 text-lg text-muted">Intone is a practice studio for Melodic Intonation Therapy (MIT). It is an educational prototype, not a medical device, and it does not replace a speech-language pathologist.</p>
+
+      <figure className="mt-8">
+        <Bands notes={gm.notes} total={gm.total} wanted={200} maxPx={60} className="h-44" title="I need the bathroom, as a two-note song: I low, need high, the low, bath high, room low and held" />
+        <figcaption className="mt-2 text-[15px] text-muted">&ldquo;I need the bathroom&rdquo; as Intone writes it. The upper field is the high note, the lower field the low note a minor third below; left to right is time, and the last syllable is held.</figcaption>
+      </figure>
 
       <h2 className="mt-10 text-2xl font-semibold">The therapy it follows</h2>
       <p className="mt-2">In MIT a phrase is intoned on two pitches. The stressed syllables go on the higher note and the others on the lower note, a minor third apart, while the person&apos;s left hand is tapped once per syllable at about one syllable a second (Norton et al., 2009). Support is withdrawn step by step: singing in unison with the clinician, unison with the clinician fading out, immediate repetition, delayed repetition, then answering a question with the phrase (Zumbansen et al., 2014). Norton et al. also describe humming the melody first; Intone uses that as step 1.</p>

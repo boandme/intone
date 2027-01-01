@@ -87,7 +87,7 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
               <li key={s.id}><Link href={stepHref(s.id)} className="mark" title={s.name} aria-label={`Step ${s.n}: ${s.name}`} aria-current={step === s.id ? "step" : undefined}>{s.n}</Link></li>
             ))}
           </ol>
-          <button type="button" className="mark px-2 md:hidden" aria-expanded={open === "steps"} onClick={() => setOpen(open === "steps" ? null : "steps")}>Steps</button>
+          <button type="button" className="mark shrink-0 px-2 md:hidden" aria-expanded={open === "steps"} onClick={() => setOpen(open === "steps" ? null : "steps")}>Steps</button>
           <ul className="ml-auto flex items-center gap-1 sm:gap-2">
             {PAGES.map(([h, l], i) => (
               <li key={h} className={i >= 1 ? "hidden md:block" : ""}>
