@@ -85,3 +85,37 @@ export function labelLayout(
 export function labelX(centre: number, hw: number, width = 1000): number {
   return Math.min(width - hw, Math.max(hw, centre));
 }
+
+/**
+ * On a phone a long phrase is set as lines, like the systems of a score: whole words only, each line its own pair of bands,
+ * so the syllables stay large and read in order, left to right and then down. Each line is re-timed from 0.
+ */
+export type PhraseLine<N> = { from: number; notes: N[]; total: number; t0: number };
+export function phraseLines<N extends { text: string; word: number; start: number; dur: number }>(notes: N[], maxChars?: number): PhraseLine<N>[] {
+  const words: N[][] = [];
+  for (const n of notes) { const w = words[words.length - 1]; if (w && w[0].word === n.word) w.push(n); else words.push([n]); }
+  const chars = (ns: N[]) => ns.reduce((s, n) => s + n.text.length, 0);
+  const groups: N[][] = [];
+  if (maxChars === undefined) {
+    // two lines at most, broken between the words where the longer line is shortest; three syllables or fewer stay on one line
+    if (notes.length <= 3 || words.length < 2) groups.push([...notes]);
+    else {
+      let best = 1, bestLen = Infinity;
+      for (let k = 1; k < words.length; k++) {
+        const len = Math.max(chars(words.slice(0, k).flat()), chars(words.slice(k).flat()));
+        if (len < bestLen) { best = k; bestLen = len; }
+      }
+      groups.push(words.slice(0, best).flat(), words.slice(best).flat());
+    }
+  } else for (const w of words) {
+    const g = groups[groups.length - 1];
+    if (g && chars(g) + chars(w) <= maxChars) g.push(...w); else groups.push([...w]);
+  }
+  let from = 0;
+  return groups.map((g) => {
+    const t0 = g[0].start;
+    const line = { from, t0, notes: g.map((n) => ({ ...n, start: n.start - t0 })), total: g.reduce((s, n) => s + n.dur, 0) };
+    from += g.length;
+    return line;
+  });
+}
