@@ -1,6 +1,6 @@
 "use client";
 import type { Note } from "@/lib/compose";
-import { labelLayout, labelX, type RibbonPoint } from "@/lib/ribbon";
+import { labelLayout, labelX, phraseLines, type RibbonPoint } from "@/lib/ribbon";
 import { bandX, bandY, BAND_PAD } from "@/lib/bands";
 
 type Props = {
@@ -83,4 +83,31 @@ function smooth(pts: RibbonPoint[], r = 3): RibbonPoint[] {
     for (let j = Math.max(0, i - r); j <= Math.min(pts.length - 1, i + r); j++) { const v = pts[j].st; if (v !== null) { sum += v; n++; } }
     return { t: p.t, st: sum / n };
   });
+}
+
+/**
+ * On a phone: the phrase set as lines of whole words (like the systems of a score), each line its own pair of bands,
+ * read left to right and then down. Lighting, taps, marks, the playhead and the voice are cut to each line's time.
+ */
+export function BandLines(props: Props & { lineClass?: string; lineMax?: number | string }) {
+  const { notes, total, active = -1, points, taps, statuses, playhead = null, onSyllable, title, lineClass = "min-h-[120px] flex-1", lineMax = "min(96px, 7svh)", className = "", style, children, ...rest } = props;
+  const lines = phraseLines(notes);
+  if (lines.length < 2) return <Bands {...props} minLabel={0} />;
+  return (
+    <div role="group" aria-label={title} className={`flex flex-col gap-1 bg-white ${className}`} style={style}>
+      {lines.map((l, j) => {
+        const end = l.t0 + l.total;
+        return (
+          <Bands key={j} {...rest} notes={l.notes} total={l.total} active={active - l.from} minLabel={0} maxPx={lineMax} wanted={300}
+            points={points?.filter((p) => p.t >= l.t0 - 0.2 && p.t <= end + 0.2).map((p) => ({ ...p, t: p.t - l.t0 }))}
+            taps={taps?.filter((t) => t >= l.t0 - 0.2 && (t < end || j === lines.length - 1)).map((t) => t - l.t0)}
+            statuses={statuses?.slice(l.from, l.from + l.notes.length)}
+            playhead={playhead !== null && playhead >= l.t0 && (playhead < end || j === lines.length - 1) ? playhead - l.t0 : null}
+            onSyllable={onSyllable ? (i) => onSyllable(l.from + i) : undefined} className={lineClass}
+            title={`Line ${j + 1} of ${lines.length}: ${l.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}`} />
+        );
+      })}
+      {children}
+    </div>
+  );
 }

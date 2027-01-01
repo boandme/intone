@@ -97,8 +97,8 @@ export function phraseLines<N extends { text: string; word: number; start: numbe
   const chars = (ns: N[]) => ns.reduce((s, n) => s + n.text.length, 0);
   const groups: N[][] = [];
   if (maxChars === undefined) {
-    // two lines at most, broken between the words where the longer line is shortest; three syllables or fewer stay on one line
-    if (notes.length <= 3 || words.length < 2) groups.push([...notes]);
+    // two lines at most, broken between the words where the longer line is shortest; two syllables or one word stay on one line
+    if (notes.length < 3 || words.length < 2) groups.push([...notes]);
     else {
       let best = 1, bestLen = Infinity;
       for (let k = 1; k < words.length; k++) {

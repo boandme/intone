@@ -30,7 +30,7 @@ import { synthAttempt } from "@/lib/synth";
 import { track, voicedMask, median, downsample, yin } from "@/lib/pitch";
 import { semitones } from "@/lib/compose";
 import { noteName, VOICE_PRESETS } from "@/lib/notes";
-import { Bands } from "@/components/Bands";
+import { BandLines, Bands } from "@/components/Bands";
 import { usePlay } from "@/components/Transport";
 import { Meter } from "@/components/Meter";
 import { nextMove } from "@/lib/next";
@@ -391,13 +391,15 @@ export default function Studio() {
         </div>
         {composed ? (
           <>
-          <Bands notes={composed.score.notes} total={composed.score.total} interval={composed.score.interval} active={active} playhead={playhead}
+          {(() => { const B = narrow ? BandLines : Bands; return (
+          <B notes={composed.score.notes} total={composed.score.total} interval={composed.score.interval} active={active} playhead={playhead}
             points={phase === "result" ? result?.points : phase === "record" ? live : undefined} taps={phase === "result" ? result?.taps : undefined}
             statuses={phase === "result" && result ? noteMarks(result.attempt) : undefined}
             onSyllable={busy ? undefined : hearOne} wanted={240} minLabel={narrow ? 130 : 0} maxPx={narrow ? "min(110px, 9svh)" : "min(150px, 13svh)"}
-            rowGap={narrow ? 12.5 : 12} lineBelow={narrow ? 7 : 9}
+            rowGap={narrow ? 12.5 : 12} lineBelow={narrow ? 12 : 9}
             className={narrow ? "h-[42svh] min-h-[300px]" : "h-[40svh] min-h-[280px]"}
             title={`${phrase?.text ?? ""}: ${composed.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}.${busy ? "" : " Touch a syllable to hear it."}`} />
+          ); })()}
           <div aria-live="polite" className="min-h-24 bg-low px-4 pt-1 pb-4 text-white sm:px-8 sm:pb-6">
             {phase === "idle" && leftPage && <p className="text-lg font-semibold" role="status">That attempt stopped when you left the page, so it was not saved.</p>}
             {phase === "idle" && <p className="text-xl sm:text-2xl">{step.together ? "Press Start. The guide begins after a short count, and you join in." : step.guide === "none" ? "Press Start to hear the question, then answer with the phrase." : "Press Start to listen. Your turn comes right after."}</p>}
@@ -517,9 +519,8 @@ export default function Studio() {
               <li key={p.id} className="flex items-center gap-2">
                 <button aria-pressed={p.id === phrase?.id} disabled={busy}
                   onClick={() => { setPhraseId(p.id); setResult(null); setPhase("idle"); }}
-                  aria-label={p.text}
                   className={`group min-h-14 min-w-0 flex-1 text-left ${p.id === phrase?.id ? "outline-[3px] outline-offset-2 outline-ink [outline-style:solid]" : "hover:underline"}`}>
-                  <span className={`block px-1 pb-1 text-lg [overflow-wrap:anywhere] ${p.id === phrase?.id ? "font-semibold" : ""}`}>{p.text}{p.id === phrase?.id && <span className="ml-2 text-[15px] font-normal text-muted">singing now</span>}</span>
+                  <span className={`block px-1 pb-1 text-lg [overflow-wrap:anywhere] ${p.id === phrase?.id ? "font-semibold" : ""}`}>{p.text}{p.id === phrase?.id && <span aria-hidden="true" className="ml-2 text-[15px] font-normal text-muted">singing now</span>}</span>
                   {outlines[outlineKey(p)] ? <Strip cols={outlines[outlineKey(p)]} soft={p.id !== phrase?.id} />
                     : <span aria-hidden="true" className={`flex min-h-[4.5rem] ${p.id === phrase?.id ? "bg-low" : "bg-low-soft"}`} />}
                 </button>

@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Score } from "@/lib/compose";
-import { phraseLines, type RibbonPoint } from "@/lib/ribbon";
+import type { RibbonPoint } from "@/lib/ribbon";
 import { audio, playGuide, playSyllable, stopGuide } from "@/lib/audio";
 import { load } from "@/lib/store";
-import { Bands } from "@/components/Bands";
+import { BandLines, Bands } from "@/components/Bands";
 import { usePlay } from "@/components/Transport";
 
 export type Demo = { text: string; score: Score; points: RibbonPoint[]; taps: number[] };
@@ -60,8 +60,7 @@ export function HomeBands({ demos }: { demos: Demo[] }) {
   };
   usePlay({ label: "Play the phrase", playing, onPlay: play });
   const next = demos[(k + 1) % demos.length];
-  // on a phone a long phrase is set as lines of whole words, read left to right and then down, so the syllables stay large and in order
-  const lines = phraseLines(d.score.notes);
+  // on a phone a long phrase is set as lines of whole words (BandLines), read left to right and then down, so the syllables stay large and in order
   const title = `${d.text}, as a two-note song: ${d.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}. Touch a syllable to hear it.`;
 
   return (
@@ -71,16 +70,10 @@ export function HomeBands({ demos }: { demos: Demo[] }) {
         <h1 className="text-[34px] font-semibold leading-none sm:text-5xl">Sing the words back.</h1>
         <p className="mt-2 text-[17px] sm:text-xl">Touch a syllable to hear it. Play sings the whole phrase.</p>
       </div>
-      {narrow && lines.length > 1 ? (
-        <div role="group" aria-label={title} className="flex min-h-[260px] flex-1 flex-col gap-1 bg-white">
-          {lines.map((l, j) => (
-            <Bands key={j} notes={l.notes} total={l.total} interval={d.score.interval} active={active - l.from}
-              points={voice ? d.points.filter((p) => p.t >= l.t0 - 0.2 && p.t <= l.t0 + l.total + 0.2).map((p) => ({ ...p, t: p.t - l.t0 })) : undefined}
-              taps={voice ? d.taps.filter((t) => t >= l.t0 - 0.2 && t < l.t0 + l.total).map((t) => t - l.t0) : undefined}
-              onSyllable={(i) => hearOne(l.from + i)} wanted={300} minLabel={0} maxPx="min(96px, 7svh)" lineBelow={12} className="min-h-[120px] flex-1"
-              title={`Line ${j + 1} of ${lines.length}: ${l.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}`} />
-          ))}
-        </div>
+      {narrow ? (
+        <BandLines notes={d.score.notes} total={d.score.total} interval={d.score.interval} active={active}
+          points={voice ? d.points : undefined} taps={voice ? d.taps : undefined}
+          onSyllable={hearOne} wanted={300} maxPx="min(120px, 9svh)" lineBelow={12} className="min-h-[260px] flex-1" title={title} />
       ) : (
       <Bands notes={d.score.notes} total={d.score.total} interval={d.score.interval} active={active}
         points={voice ? d.points : undefined} taps={voice ? d.taps : undefined}
