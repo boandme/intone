@@ -214,7 +214,8 @@ export default function Studio() {
     liveRef.current = []; setLive([]);
     setPhase("record");
     // move focus to the tap pad so the space bar taps instead of pressing another button
-    window.setTimeout(() => padRef.current?.focus(), 60);
+    // (the page goes back to the top, so the bands stay in view above the pad)
+    window.setTimeout(() => { window.scrollTo({ top: 0 }); padRef.current?.focus({ preventScroll: true }); }, 60);
     if (withGuideAt !== undefined) {
       follow(withGuideAt, score, 1.0);
       later(() => finish(), (withGuideAt - audio().currentTime + score.total + 1.2) * 1000);
@@ -397,7 +398,7 @@ export default function Studio() {
             statuses={phase === "result" && result ? noteMarks(result.attempt) : undefined}
             onSyllable={busy ? undefined : hearOne} wanted={240} minLabel={narrow ? 130 : 0} maxPx={narrow ? "min(110px, 9svh)" : "min(150px, 13svh)"}
             rowGap={narrow ? 12.5 : 12} lineBelow={narrow ? 12 : 9}
-            className={narrow ? "h-[42svh] min-h-[300px]" : "h-[40svh] min-h-[280px]"}
+            className={narrow ? (phase === "record" ? "h-[36svh] min-h-[260px]" : "h-[42svh] min-h-[300px]") : "h-[40svh] min-h-[280px]"}
             title={`${phrase?.text ?? ""}: ${composed.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}.${busy ? "" : " Touch a syllable to hear it."}`} />
           ); })()}
           <div aria-live="polite" className="min-h-24 bg-low px-4 pt-1 pb-4 text-white sm:px-8 sm:pb-6">
@@ -421,13 +422,13 @@ export default function Studio() {
             {micErr && <p className="mt-4 bg-warn-soft px-4 py-3 text-warn" role="alert">{micErr}</p>}
             {phase === "record" ? (
               /* while the song runs, the lower part of the screen is the tap pad */
-              <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
+              <div className="mt-4 grid gap-3 max-sm:mt-0 sm:grid-cols-[1fr_auto]">
                 <button type="button" ref={padRef} onPointerDown={(e) => { e.preventDefault(); onTap(); }}
-                  className="relative flex h-[26svh] min-h-40 w-full touch-manipulation flex-col items-center justify-center border-[3px] border-ink bg-white text-2xl font-semibold text-ink active:bg-brand-soft sm:h-44">
-                  {tapFlash > 0 && <span key={tapFlash} className="pulse pointer-events-none absolute inset-0 bg-ink/10" aria-hidden="true" />}
+                  className="relative flex h-[30svh] min-h-40 touch-manipulation flex-col items-center justify-center border-[3px] border-ink bg-ink text-2xl font-semibold text-white active:bg-black max-sm:-mx-4 max-sm:border-x-0 sm:h-44 sm:w-full sm:bg-white sm:text-ink sm:active:bg-brand-soft">
+                  {tapFlash > 0 && <span key={tapFlash} className="pulse pointer-events-none absolute inset-0 bg-white/15 sm:bg-ink/10" aria-hidden="true" />}
                   <span>Tap here once per syllable</span>
-                  <span className="text-[17px] font-normal text-muted pointer-coarse:max-sm:hidden">or press the space bar</span>
-                  <span className="mt-1 text-[17px] font-normal tabular text-muted" aria-hidden="true">{tapCount} tap{tapCount === 1 ? "" : "s"}</span>
+                  <span className="text-[17px] font-normal text-white/85 pointer-coarse:max-sm:hidden sm:text-muted">or press the space bar</span>
+                  <span className="mt-1 text-[17px] font-normal tabular text-white/85 sm:text-muted" aria-hidden="true">{tapCount} tap{tapCount === 1 ? "" : "s"}</span>
                 </button>
                 <button className="btn btn-ghost !min-h-16 text-xl sm:h-44 sm:px-8" onClick={stopNow}>I&apos;m done</button>
               </div>
