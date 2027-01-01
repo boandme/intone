@@ -597,11 +597,19 @@ export default function Studio() {
             </div>
             <fieldset>
               <legend className="font-semibold">Pace</legend>
+              <p className="text-[15px] text-muted">Each tick is one beat, over four seconds.</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 {TEMPOS.map((t) => (
                   <button key={t.sps} disabled={busy} aria-pressed={settings.sps === t.sps}
                     onClick={() => { update((s) => ({ ...s, settings: { ...s.settings, sps: t.sps } })); setResult(null); }}
-                    className={`min-h-12 rounded border-2 px-5 ${settings.sps === t.sps ? "border-ink bg-ink font-semibold text-white" : "border-line bg-white hover:border-ink"}`}>{t.label}</button>
+                    className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded border-2 px-5 py-1 ${settings.sps === t.sps ? "border-ink bg-ink font-semibold text-white" : "border-line bg-white hover:border-ink"}`}>
+                    <span>{t.label}</span>
+                    {/* the syllables of four seconds at this pace, one tick each */}
+                    <svg viewBox="0 0 84 12" className="h-3 w-[84px]" aria-hidden="true">
+                      <line x1="0" x2="84" y1="11" y2="11" stroke="currentColor" strokeOpacity=".4" strokeWidth="1" />
+                      {Array.from({ length: Math.ceil(4 * t.sps) }, (_, k) => <rect key={k} x={2 + (k / t.sps) * 20} y="0" width="4" height="11" fill="currentColor" />)}
+                    </svg>
+                  </button>
                 ))}
               </div>
             </fieldset>
