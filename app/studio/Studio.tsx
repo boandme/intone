@@ -501,7 +501,7 @@ export default function Studio() {
               <li key={p.id} className="flex items-center gap-2">
                 <button aria-pressed={p.id === phrase?.id} disabled={busy}
                   onClick={() => { setPhraseId(p.id); setResult(null); setPhase("idle"); }}
-                  className={`min-h-12 min-w-0 flex-1 rounded [overflow-wrap:anywhere] border-2 px-5 py-2 text-left text-lg ${p.id === phrase?.id ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>
+                  className={`min-h-14 min-w-0 flex-1 [overflow-wrap:anywhere] border-2 px-5 py-2 text-left text-lg ${p.id === phrase?.id ? "border-ink border-t-[10px] border-t-high bg-low font-semibold text-white" : "border-line bg-white hover:border-ink hover:underline"}`}>
                   {p.text}
                 </button>
                 {st.phrases.length > 1 && (
@@ -555,7 +555,7 @@ export default function Studio() {
                 <div className="mt-2 flex flex-wrap gap-2" data-notes>
                   {composed.syllables.map((s, i) => (
                     <button key={i} type="button" disabled={busy} onClick={() => toggleHigh(i)}
-                      className={`chip max-w-full border-2 [overflow-wrap:anywhere] ${s.high ? "border-high bg-high-soft text-high" : "border-low bg-low-soft text-low"}`}>{s.text}{" "}<span className="ml-1 text-sm font-normal">{s.high ? "high" : "low"}</span><span className="sr-only"> note. Switch to {s.high ? "low" : "high"}.</span></button>
+                      className={`chip max-w-full border-2 border-ink text-white [overflow-wrap:anywhere] hover:underline ${s.high ? "bg-high" : "bg-low"}`}>{s.text}{" "}<span className="ml-1 text-sm font-normal">{s.high ? "high" : "low"}</span><span className="sr-only"> note. Switch to {s.high ? "low" : "high"}.</span></button>
                   ))}
                   {phrase?.high && <button className="text-[15px] font-semibold underline" onClick={() => update((s) => ({ ...s, phrases: s.phrases.map((p) => (p.id === phrase.id ? { ...p, high: undefined } : p)) }))}>Reset to natural stress</button>}
                 </div>
