@@ -24,6 +24,22 @@ const PRACTICE: [string, string][] = [
   ["See the voice", "A pitch tracker draws their voice over the melody. Feedback is about shape and beat, never perfect pitch: did the voice step up on “mor”? Were the taps even? Then one suggestion for what to do next."],
 ];
 
+/* A small two-band strip at the head of each measure: the words set high and low, then the taps under them, then the voice drawn under the words. */
+function Motif({ stage }: { stage: 0 | 1 | 2 }) {
+  const syl: [string, number, boolean][] = [["Good", 22, false], ["mor", 122, true], ["ning", 212, false]];
+  return (
+    <svg viewBox="0 0 300 104" className="mb-4 block h-auto w-full max-w-[20rem]" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="300" height="44" fill="var(--color-high)" />
+      <rect x="0" y="44" width="300" height="44" fill="var(--color-low)" />
+      {syl.map(([t, x, hi]) => (
+        <text key={t} x={x} y={hi ? 30 : 74} fill="#fff" fontSize="25" fontWeight="600">{t}</text>
+      ))}
+      {stage >= 1 && syl.map(([t, x]) => <circle key={t} cx={x + 24} cy="97" r="5" fill="var(--color-ink)" />)}
+      {stage >= 2 && <path d="M18 82 L78 82 C98 82 104 38 122 38 L170 38 C190 38 196 82 212 82 L290 82" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  );
+}
+
 export default function Home() {
   const demos = ["Good morning, Maria", "I want coffee", "Thank you", "Call my daughter"].map(demo);
   return (
@@ -37,6 +53,7 @@ export default function Home() {
           <ol className="mt-6 grid border-y-[3px] border-ink md:grid-cols-3">
             {PRACTICE.map(([h, p], i) => (
               <li key={h} className={`px-0 py-5 md:px-6 md:py-6 ${i < 2 ? "border-b-2 border-ink md:border-b-0 md:border-r-2" : "md:border-r-[8px] md:[border-right-style:double]"} ${i === 0 ? "md:pl-0" : ""}`}>
+                <Motif stage={i as 0 | 1 | 2} />
                 <h3 className="text-2xl font-semibold">{h}</h3>
                 <p className="mt-2 text-muted">{p}</p>
               </li>
