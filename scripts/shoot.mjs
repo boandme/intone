@@ -70,7 +70,7 @@ await session(`${wavDir}/gm.wav`, async (page) => {
   await shot(page, "06-songbook.png");
   await page.goto(`${URL}/sheet`);
   await page.waitForTimeout(800);
-  await page.evaluate(() => { const h = document.getElementById("sheet-h"); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 28); document.activeElement?.blur(); });
+  await page.evaluate(() => { const h = document.getElementById("sheet-h"); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 130); document.activeElement?.blur(); });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${outDir}/07-phrase-sheet.png` });
   await page.goto(`${URL}/setup`);
