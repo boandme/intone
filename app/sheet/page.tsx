@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
 import PhraseSheet from "./PhraseSheet";
 export const metadata: Metadata = { title: "Phrase sheet · Intone" };
-export default function Page() { return <PhraseSheet />; }
+export default function Page() { return <div className="paper-edge"><PhraseSheet /></div>; }

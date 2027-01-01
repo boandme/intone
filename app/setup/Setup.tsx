@@ -1,5 +1,7 @@
 "use client";
-import { BASE_PATH } from "@/lib/api-client";
+import { apiFetch, BASE_PATH } from "@/lib/api-client";
+import type { Score } from "@/lib/compose";
+import { Bands } from "@/components/Bands";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { encodePlan, DEFAULT_SETTINGS, type Phrase } from "@/lib/store";
 import { STEPS, type StepId } from "@/lib/steps";
@@ -37,6 +39,19 @@ export default function Setup() {
     return { id: `s${i}`, text: t.slice(0, 120), question: q ? q.slice(0, 160) : undefined };
   }).filter((p) => p.text), [text]);
 
+  // the plan as it will be sung: each phrase as a strip of its two-note song, written by the same composer as the studio
+  const [sung, setSung] = useState<{ text: string; score: Score | null }[]>([]);
+  const preview = phrases.slice(0, 6).map((p) => p.text).join("\n");
+  useEffect(() => {
+    let alive = true;
+    const t = window.setTimeout(() => {
+      Promise.all(preview.split("\n").filter(Boolean).map((text) => apiFetch("/api/compose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, sps }) })
+        .then(async (r) => ({ text, score: r.ok ? ((await r.json()).score as Score) : null })).catch(() => ({ text, score: null }))))
+        .then((rows) => alive && setSung(rows));
+    }, 350);
+    return () => { alive = false; window.clearTimeout(t); };
+  }, [preview, sps]);
+
   const link = useMemo(() => {
     if (!origin || !phrases.length) return "";
     const code = encodePlan({ name: name.trim() || undefined, phrases, settings: { step, sps, base, pitchFeedback: pitch } });
@@ -48,7 +63,7 @@ export default function Setup() {
       <h1 className="text-4xl font-semibold">Send home a practice plan</h1>
       <p className="mt-2 max-w-3xl text-muted">For speech-language pathologists and families. Write the phrases you are working on, choose the support step and pace, and share the link. The plan travels inside the link itself; nothing is stored on a server and no account is needed.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <section className="card space-y-4 p-5">
+        <section className="card space-y-4 pt-4">
           <div>
             <label htmlFor="nm" className="block text-sm font-semibold">First name or nickname (optional)</label>
             <input id="nm" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="mt-1 w-full border border-ink px-3 py-2" placeholder="e.g. Ana" />
@@ -62,7 +77,7 @@ export default function Setup() {
             <legend className="text-sm font-semibold">Support step to start at</legend>
             <div className="mt-1 grid gap-1 sm:grid-cols-2">
               {STEPS.map((s) => (
-                <label key={s.id} className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm ${step === s.id ? "border-brand bg-brand-soft" : "border-line"}`}>
+                <label key={s.id} className={`flex cursor-pointer items-start gap-2 rounded border px-3 py-2 text-sm ${step === s.id ? "border-brand bg-brand-soft" : "border-line"}`}>
                   <input type="radio" name="step" checked={step === s.id} onChange={() => setStep(s.id)} className="mt-0.5 accent-[#16181d]" />
                   <span><strong>{s.n}. {s.name}</strong></span>
                 </label>
@@ -86,7 +101,7 @@ export default function Setup() {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={pitch} onChange={(e) => setPitch(e.target.checked)} className="accent-[#16181d]" /> Melody feedback on (off = rhythm-only practice)</label>
         </section>
         <section className="space-y-4">
-          <div className="card p-5">
+          <div className="card pt-4">
             <h2 className="text-2xl font-semibold">Practice link</h2>
             {link ? (
               <>
@@ -101,7 +116,19 @@ export default function Setup() {
             ) : <p className="mt-2 text-muted">Add at least one phrase.</p>}
             <p className="mt-3 text-sm text-muted">Opening the link replaces the phrase list on that device and keeps its practice history.</p>
           </div>
-          <div className="card p-5 text-sm">
+          <div className="card pt-4">
+            <h2 className="text-2xl font-semibold">The plan, as it will be sung</h2>
+            <p className="mt-1 text-[15px] text-muted">Upper field: high note. Lower field: low note. {phrases.length > 6 ? `The first 6 of ${phrases.length} phrases.` : ""} Check that the high notes fall on the syllables you stress.</p>
+            <ul className="mt-3 border-y-2 border-ink">
+              {sung.map((r, i) => (
+                <li key={i} className="border-b border-ink py-2 last:border-b-0">
+                  <p className="font-semibold [overflow-wrap:anywhere]">{r.text}</p>
+                  {r.score ? <Bands notes={r.score.notes} total={r.score.total} wanted={200} maxPx={40} className="mt-1 h-24" /> : <p className="text-[15px] text-warn">This phrase can&apos;t be sung as written: it needs letters and at most 14 syllables.</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="card pt-4 text-sm">
             <h2 className="text-xl font-semibold">Good to know</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted">
               <li>Stress comes from the CMU Pronouncing Dictionary. Names it doesn&apos;t know are guessed from spelling and flagged; tap a syllable in the studio to fix it.</li>

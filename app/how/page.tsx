@@ -14,7 +14,7 @@ const SOURCES = [
 
 export default function How() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="paper-edge"><div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-4xl font-semibold">How Intone works</h1>
       <p className="mt-3 text-lg text-muted">Intone is a practice studio for Melodic Intonation Therapy (MIT). It is an educational prototype, not a medical device, and it does not replace a speech-language pathologist.</p>
 
@@ -57,6 +57,6 @@ export default function How() {
         {SOURCES.map(([t, u]) => <li key={u}>{t} <a className="break-all text-brand underline" href={u}>{u}</a></li>)}
       </ol>
       <p className="mt-8"><Link href="/studio" className="btn btn-primary">Open the studio</Link></p>
-    </div>
+    </div></div>
   );
 }

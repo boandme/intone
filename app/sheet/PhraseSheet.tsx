@@ -61,7 +61,7 @@ export default function PhraseSheet() {
         <div className="mt-6 grid gap-6 border-t-2 border-ink pt-6 md:grid-cols-3">
           <div>
             <label className="block font-semibold" htmlFor="sh-voice">Low note</label>
-            <select id="sh-voice" className="mt-2 min-h-12 w-full rounded-full border-2 border-line bg-white px-4" value={base} onChange={(e) => setBase(Number(e.target.value))}>
+            <select id="sh-voice" className="mt-2 min-h-12 w-full rounded border-2 border-line bg-white px-4" value={base} onChange={(e) => setBase(Number(e.target.value))}>
               {voices.map((v) => <option key={v.label} value={v.base}>{v.label} ({noteName(v.base)})</option>)}
             </select>
             <p className="mt-1 text-[15px] text-muted">The high note is a minor third above. &ldquo;Find my note&rdquo; in the studio measures it.</p>
@@ -71,7 +71,7 @@ export default function PhraseSheet() {
             <div className="mt-2 flex flex-wrap gap-2">
               {PACES.map((p) => (
                 <button key={p.sps} type="button" aria-pressed={sps === p.sps} onClick={() => setSps(p.sps)}
-                  className={`min-h-12 rounded-full border-2 px-5 ${sps === p.sps ? "border-ink bg-ink font-semibold text-white" : "border-line bg-white hover:border-ink"}`}>{p.label}</button>
+                  className={`min-h-12 rounded border-2 px-5 ${sps === p.sps ? "border-ink bg-ink font-semibold text-white" : "border-line bg-white hover:border-ink"}`}>{p.label}</button>
               ))}
             </div>
             <p className="mt-1 text-[15px] text-muted">{Math.round(sps * 60)} beats a minute, one syllable a beat.</p>

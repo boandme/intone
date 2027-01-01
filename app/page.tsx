@@ -68,7 +68,7 @@ export default function Home() {
             {demos.slice(1).map((d) => (
               <figure key={d.text} className="grid items-stretch border-b-2 border-ink last:border-b-0 sm:grid-cols-[14rem_1fr]">
                 <figcaption className="px-1 py-3 text-2xl font-semibold sm:py-0 sm:self-center">{d.text}</figcaption>
-                <Bands notes={d.score.notes} total={d.score.total} points={d.points} taps={d.taps} wanted={200} maxPx={52} lineBelow={17} className="h-44" title={`Example strip for ${d.text}, with a sung attempt drawn over it`} />
+                <Bands notes={d.score.notes} total={d.score.total} points={d.points} taps={d.taps} wanted={200} maxPx={52} lineBelow={14} className="h-44" title={`Example strip for ${d.text}, with a sung attempt drawn over it`} />
               </figure>
             ))}
           </div>

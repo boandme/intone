@@ -5,7 +5,7 @@ import Link from "next/link";
 import { load, save, type State, type SavedAttempt } from "@/lib/store";
 import { stepById } from "@/lib/steps";
 import type { Note } from "@/lib/compose";
-import { Ribbon } from "@/components/Ribbon";
+import { Bands } from "@/components/Bands";
 import { nextMove } from "@/lib/next";
 import { noteName } from "@/lib/notes";
 import { decodeLog, encodeLog, type SharedLog } from "@/lib/sharelog";
@@ -65,7 +65,7 @@ export default function Songbook() {
   const pace = view.settings.sps <= 0.7 ? "slow" : view.settings.sps >= 1.4 ? "quicker" : "steady";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="paper-edge"><div className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-4xl font-semibold sm:text-5xl">{view.name ? `${view.name}'s songbook` : "Songbook"}</h1>
@@ -87,7 +87,7 @@ export default function Songbook() {
         </div>
       )}
       {view.attempts.length === 0 ? (
-        <div className="card mt-8 pt-8">
+        <div className="mt-8 border-t-[3px] border-ink pt-8">
           <p className="text-xl">No songs yet.</p>
           <p className="mt-2 text-muted">Every phrase you practice in the studio is drawn here, with your voice over its melody.</p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -97,7 +97,8 @@ export default function Songbook() {
         </div>
       ) : (
         <>
-          <div className="mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {/* each practiced phrase is a strip of its own song, stacked like the pages of a printed songbook */}
+          <div className="mt-6 border-y-[3px] border-ink">
             {practiced.map((p) => {
               const list = byPhrase.get(p.id)!;
               const best = [...list].sort((a, b) => stepById(b.step).n - stepById(a.step).n || (b.melody ?? 0) + (b.beat ?? 0) - (a.melody ?? 0) - (a.beat ?? 0))[0];
@@ -105,11 +106,13 @@ export default function Songbook() {
               const last = list[list.length - 1];
               const move = nextMove({ melody: last.melody, beat: last.beat ?? 0, heardSyllables: 1 }, last.step, { pitchFeedback: view.settings.pitchFeedback, sps: view.settings.sps });
               return (
-                <article key={p.id} className="card pt-3">
-                  {sc ? <Ribbon notes={sc.notes} total={sc.total} points={best.total ? best.ribbon.map((r) => ({ t: (r.t * sc.total) / best.total, st: r.st })) : best.ribbon} height={330} labelSize={44} minLabel={40} title={`Best attempt for ${p.text}`} /> : <div className="h-32" />}
-                  <h2 className="px-1 text-2xl font-semibold [overflow-wrap:anywhere]">{p.text}</h2>
-                  <p className="px-1 text-[15px] text-muted tabular">Furthest step {stepById(best.step).n} · {list.length} attempt{list.length === 1 ? "" : "s"} · best melody {pct(best.melody)}, beat {pct(best.beat)}</p>
-                  <p className="px-1 pb-1 text-[15px]"><strong>Suggested next:</strong> {move.text}</p>
+                <article key={p.id} className="grid break-inside-avoid gap-x-6 border-b-2 border-ink py-4 last:border-b-0 md:grid-cols-[18rem_1fr]">
+                  <div className="md:py-1">
+                    <h2 className="text-2xl font-semibold [overflow-wrap:anywhere]">{p.text}</h2>
+                    <p className="mt-1 text-[15px] text-muted tabular">Furthest step {stepById(best.step).n} · {list.length} attempt{list.length === 1 ? "" : "s"} · best melody {pct(best.melody)}, beat {pct(best.beat)}</p>
+                    <p className="mt-1 text-[15px]"><strong>Suggested next:</strong> {move.text}</p>
+                  </div>
+                  {sc ? <Bands notes={sc.notes} total={sc.total} points={best.total ? best.ribbon.map((r) => ({ t: (r.t * sc.total) / best.total, st: r.st })) : best.ribbon} wanted={200} maxPx={56} lineBelow={14} className="mt-3 h-44 md:mt-0" title={`Best attempt for ${p.text}, the voice drawn over its melody`} /> : <div className="h-44" />}
                 </article>
               );
             })}
@@ -130,7 +133,7 @@ export default function Songbook() {
           </section>
         </>
       )}
-    </div>
+    </div></div>
   );
 }
 
@@ -141,17 +144,17 @@ function SharedView({ log }: { log: SharedLog | "bad" }) {
   const days = new Set(log.rows.map((r) => r.at.slice(0, 10))).size;
   const when = (iso: string) => new Date(iso + (iso.length === 16 ? ":00Z" : "")).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="paper-edge"><div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-4xl font-semibold sm:text-5xl">{log.name ? `${log.name}'s practice log` : "Shared practice log"}</h1>
       <p className="mt-1 text-muted tabular">Sent {log.made ? new Date(log.made + "T12:00:00Z").toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" }) : "recently"} · {log.rows.length} attempt{log.rows.length === 1 ? "" : "s"} · {phrases.length} phrase{phrases.length === 1 ? "" : "s"} · {days} practice day{days === 1 ? "" : "s"} · {log.pace <= 0.7 ? "slow" : log.pace >= 1.4 ? "quicker" : "steady"} pace · melody feedback {log.pitchFeedback ? "on" : "off"}</p>
       <p className="mt-2 max-w-3xl text-[15px] text-muted">This page shows only what is inside the link: summary numbers for each attempt, no recordings. It is not saved in this browser.</p>
-      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 border-y-[3px] border-ink">
         {phrases.map((t) => {
           const list = log.rows.filter((r) => r.text === t);
           const furthest = Math.max(...list.map((r) => stepById(r.step).n));
           const best = (k: "melody" | "beat") => { const v = list.map((r) => r[k]).filter((x): x is number => x !== null); return v.length ? Math.max(...v) : null; };
           return (
-            <article key={t} className="card pt-3">
+            <article key={t} className="border-b-2 border-ink py-3 last:border-b-0">
               <h2 className="text-2xl font-semibold">{t}</h2>
               <p className="text-[15px] text-muted tabular">Furthest step {furthest} · {list.length} attempt{list.length === 1 ? "" : "s"} · best melody {pct(best("melody"))}, beat {pct(best("beat"))}</p>
             </article>
@@ -172,7 +175,7 @@ function SharedView({ log }: { log: SharedLog | "bad" }) {
         </table>
         <p className="mt-3 text-xs text-muted">Melody: share of steps between syllables that went the right way. Low→high: sung distance between low and high notes in semitones; the guide uses 3. Beat: evenness of taps. Practice data, not a clinical measure.</p>
       </section>
-    </div>
+    </div></div>
   );
 }
 

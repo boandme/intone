@@ -69,7 +69,7 @@ body { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.6; -we
 .chip { display: inline-flex; align-items: center; min-height: 44px; border-radius: 4px; padding: .1rem .75rem; font-size: 1rem; font-weight: 600; }
 
 /* The two sung bands. Syllable size is set in container units from the fitted label size (--fs, in thousandths of the width). */
-.bands { position: relative; container-type: inline-size; overflow: hidden; isolation: isolate; }
+.bands { position: relative; container-type: inline-size; overflow: hidden; isolation: isolate; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .band { position: absolute; left: 0; right: 0; }
 .band-high { top: 0; height: 50%; background: var(--color-high); }
 .band-low { bottom: 0; height: 50%; background: var(--color-low); }
