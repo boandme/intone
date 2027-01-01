@@ -62,28 +62,28 @@ export function HomeBands({ demos }: { demos: Demo[] }) {
   const next = demos[(k + 1) % demos.length];
 
   return (
-    <section aria-label="Sing a phrase" className="relative h-[calc(100svh-var(--transport))] min-h-[600px]">
+    <section aria-label="Sing a phrase" className="flex min-h-[max(560px,calc(100svh-var(--transport)))] flex-col">
+      {/* the upper field continues above the phrase and the lower field below it, so words never sit on the syllables */}
+      <div className="bg-high px-4 pt-5 text-white sm:px-8 sm:pt-8">
+        <h1 className="text-[34px] font-semibold leading-none sm:text-5xl">Sing the words back.</h1>
+        <p className="mt-2 text-[17px] sm:text-xl">Touch a syllable to hear it. Play sings the whole phrase.</p>
+      </div>
       <Bands notes={d.score.notes} total={d.score.total} interval={d.score.interval} active={active}
         points={voice ? d.points : undefined} taps={voice ? d.taps : undefined}
-        onSyllable={hearOne} wanted={narrow ? 260 : 240} minLabel={narrow ? 90 : 0} maxPx={narrow ? "min(120px, 11svh)" : "min(160px, 19svh)"}
-        highAt={narrow ? 29 : 31} lowAt={narrow ? 60 : 63} rowGap={narrow ? 5 : 7} lineBelow={narrow ? 4 : 6} className="absolute inset-0"
-        title={`${d.text}, as a two-note song: ${d.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}. Touch a syllable to hear it.`}>
-        <div className="pointer-events-none absolute inset-x-0 top-0 px-4 pt-5 text-white sm:px-8 sm:pt-8">
-          <h1 className="text-[34px] font-semibold leading-none sm:text-5xl">Sing the words back.</h1>
-          <p className="mt-2 text-[17px] sm:text-xl">Touch a syllable to hear it. Play sings the whole phrase.</p>
+        onSyllable={hearOne} wanted={narrow ? 260 : 240} minLabel={narrow ? 130 : 0} maxPx={narrow ? "min(120px, 9svh)" : "min(160px, 17svh)"}
+        rowGap={narrow ? 11 : 12} lineBelow={narrow ? 8 : 9} className="min-h-[220px] flex-1"
+        title={`${d.text}, as a two-note song: ${d.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}. Touch a syllable to hear it.`} />
+      <div className="bg-low px-4 pb-5 text-white sm:px-8 sm:pb-8">
+        <p className="max-w-3xl text-[17px] leading-snug sm:text-xl">For people with aphasia after a stroke<span className="hidden sm:inline">, and the families and speech therapists who practice with them</span>: many can sing words they cannot say.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
+          <Link href="/studio" className="btn btn-white !min-h-12 text-lg max-sm:w-full">Practice your own phrases</Link>
+          <button type="button" className="btn btn-onfield !min-h-12 max-sm:flex-1 max-sm:!px-3" aria-pressed={voice} onClick={() => setVoice((v) => !v)}>{voice ? "Hide the voice" : "Show a sung voice"}</button>
+          <button type="button" className="btn btn-onfield !min-h-12 max-sm:flex-1 max-sm:!px-3" onClick={() => { cancelAnimationFrame(raf.current); stopGuide(); setPlaying(false); setActive(-1); setK((k + 1) % demos.length); }}>
+            Next phrase<span className="sr-only">: {next.text}</span>
+          </button>
         </div>
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 text-white sm:px-8 sm:pb-8">
-          <p className="max-w-3xl text-[17px] leading-snug sm:text-xl">For people with aphasia after a stroke<span className="hidden sm:inline">, and the families and speech therapists who practice with them</span>: many can sing words they cannot say.</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
-            <Link href="/studio" className="btn btn-white !min-h-12 text-lg max-sm:w-full">Practice your own phrases</Link>
-            <button type="button" className="btn btn-onfield !min-h-12 max-sm:flex-1 max-sm:!px-3" aria-pressed={voice} onClick={() => setVoice((v) => !v)}>{voice ? "Hide the voice" : "Show a sung voice"}</button>
-            <button type="button" className="btn btn-onfield !min-h-12 max-sm:flex-1 max-sm:!px-3" onClick={() => { cancelAnimationFrame(raf.current); stopGuide(); setPlaying(false); setActive(-1); setK((k + 1) % demos.length); }}>
-              Next phrase<span className="sr-only">: {next.text}</span>
-            </button>
-          </div>
-          {voice && <p className="mt-2 text-[15px] max-sm:sr-only" role="status">The white line is a synthesized voice run through the same analysis as a real attempt; the marks on the seam are its taps.</p>}
-        </div>
-      </Bands>
+        {voice && <p className="mt-2 text-[15px] max-sm:sr-only" role="status">The white line is a synthesized voice run through the same analysis as a real attempt; the marks on the seam are its taps.</p>}
+      </div>
     </section>
   );
 }

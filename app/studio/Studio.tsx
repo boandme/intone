@@ -305,7 +305,7 @@ export default function Studio() {
 
   // when an attempt ends, the Start/Stop controls are replaced: put focus on the suggestion so keyboard and screen-reader users land there
   const nextHeadRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (phase === "result") nextHeadRef.current?.focus({ preventScroll: true }); }, [phase]);
+  useEffect(() => { if (phase === "result") { nextHeadRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); } }, [phase]);
 
   const calibrate = async () => {
     setCalib(null); setMicErr(null);
@@ -369,29 +369,30 @@ export default function Studio() {
     <div>
       {/* the practice itself: the phrase as two sung bands across the whole window */}
       <section aria-label="Practice">
+        <div className="bg-high px-4 pt-4 pb-1 text-white sm:px-8 sm:pt-6">
+          <p className="text-[17px] font-semibold">Step {step.n} of 6: {step.name} <button type="button" className="ml-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:decoration-2 disabled:no-underline disabled:opacity-70" onClick={openStepPicker} disabled={busy}>Change step</button></p>
+          <h1 className="text-2xl font-semibold [overflow-wrap:anywhere] sm:text-3xl">{phrase?.text ?? "Add a phrase"}</h1>
+        </div>
         {composed ? (
+          <>
           <Bands notes={composed.score.notes} total={composed.score.total} interval={composed.score.interval} active={active} playhead={playhead}
             points={phase === "result" ? result?.points : phase === "record" ? live : undefined} taps={phase === "result" ? result?.taps : undefined}
             statuses={phase === "result" && result ? noteMarks(result.attempt) : undefined}
-            onSyllable={busy ? undefined : hearOne} wanted={240} minLabel={narrow ? 90 : 0} maxPx={narrow ? "min(110px, 9svh)" : "min(150px, 13svh)"}
-            highAt={narrow ? 36 : 37} lowAt={narrow ? 66 : 68} rowGap={narrow ? 6 : 8} lineBelow={narrow ? 4 : 7}
-            className={narrow ? "h-[56svh] min-h-[420px]" : "h-[62svh] min-h-[460px]"}
-            title={`${phrase?.text ?? ""}: ${composed.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}.${busy ? "" : " Touch a syllable to hear it."}`}>
-            <div className="absolute inset-x-0 top-0 px-4 pt-4 text-white sm:px-8 sm:pt-6">
-              <p className="text-[17px] font-semibold">Step {step.n} of 6: {step.name} <button type="button" className="ml-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:decoration-2 disabled:no-underline disabled:opacity-70" onClick={openStepPicker} disabled={busy}>Change step</button></p>
-              <h1 className="text-2xl font-semibold [overflow-wrap:anywhere] sm:text-3xl">{phrase?.text ?? "Add a phrase"}</h1>
-            </div>
-            <div aria-live="polite" className="absolute inset-x-0 bottom-0 px-4 pb-4 text-white sm:px-8 sm:pb-6">
-              {phase === "idle" && leftPage && <p className="text-lg font-semibold" role="status">That attempt stopped when you left the page, so it was not saved.</p>}
-              {phase === "idle" && <p className="text-xl sm:text-2xl">{step.together ? "Press Start. The guide begins after a short count, and you join in." : step.guide === "none" ? "Press Start to hear the question, then answer with the phrase." : "Press Start to listen. Your turn comes right after."}</p>}
-              {phase === "listen" && <p className="text-2xl font-semibold sm:text-3xl">{step.guide === "none" ? "Listen to the question..." : "Listen..."}</p>}
-              {phase === "wait" && <p className="text-2xl font-semibold sm:text-3xl">Hold it in your head... {countdown > 0 ? countdown : ""}</p>}
-              {phase === "record" && <p className="text-2xl font-semibold sm:text-3xl">{step.together ? "Sing along and tap each syllable" : "Your turn: sing it and tap each syllable"} <span className="tabular">· taps {tapCount}</span></p>}
-              {phase === "analyzing" && <p className="text-2xl sm:text-3xl">Listening back...</p>}
-              {phase === "result" && result && <p className="text-xl font-semibold sm:text-2xl [overflow-wrap:anywhere]">{result.attempt.tips[0]}</p>}
-              {phase === "record" && <div className="mt-2 h-2 w-48 bg-white/30" aria-hidden="true"><div className="h-2 bg-white" style={{ width: `${Math.min(100, level * 900)}%` }} /></div>}
-            </div>
-          </Bands>
+            onSyllable={busy ? undefined : hearOne} wanted={240} minLabel={narrow ? 130 : 0} maxPx={narrow ? "min(110px, 9svh)" : "min(150px, 13svh)"}
+            rowGap={narrow ? 12.5 : 12} lineBelow={narrow ? 7 : 9}
+            className={narrow ? "h-[42svh] min-h-[300px]" : "h-[40svh] min-h-[280px]"}
+            title={`${phrase?.text ?? ""}: ${composed.score.notes.map((n) => `${n.text} ${n.high ? "high" : "low"}`).join(", ")}.${busy ? "" : " Touch a syllable to hear it."}`} />
+          <div aria-live="polite" className="min-h-24 bg-low px-4 pt-1 pb-4 text-white sm:px-8 sm:pb-6">
+            {phase === "idle" && leftPage && <p className="text-lg font-semibold" role="status">That attempt stopped when you left the page, so it was not saved.</p>}
+            {phase === "idle" && <p className="text-xl sm:text-2xl">{step.together ? "Press Start. The guide begins after a short count, and you join in." : step.guide === "none" ? "Press Start to hear the question, then answer with the phrase." : "Press Start to listen. Your turn comes right after."}</p>}
+            {phase === "listen" && <p className="text-2xl font-semibold sm:text-3xl">{step.guide === "none" ? "Listen to the question..." : "Listen..."}</p>}
+            {phase === "wait" && <p className="text-2xl font-semibold sm:text-3xl">Hold it in your head... {countdown > 0 ? countdown : ""}</p>}
+            {phase === "record" && <p className="text-2xl font-semibold sm:text-3xl">{step.together ? "Sing along and tap each syllable" : "Your turn: sing it and tap each syllable"} <span className="tabular">· taps {tapCount}</span></p>}
+            {phase === "analyzing" && <p className="text-2xl sm:text-3xl">Listening back...</p>}
+            {phase === "result" && result && <p className="text-xl font-semibold sm:text-2xl [overflow-wrap:anywhere]">{result.attempt.tips[0]}</p>}
+            {phase === "record" && <div className="mt-2 h-2 w-48 bg-white/30" aria-hidden="true"><div className="h-2 bg-white" style={{ width: `${Math.min(100, level * 900)}%` }} /></div>}
+          </div>
+          </>
         ) : (
           <div className="flex h-[40svh] items-center justify-center bg-low px-4 text-xl text-white">{composeErr ?? "Writing the melody..."}</div>
         )}

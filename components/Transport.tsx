@@ -52,7 +52,6 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={setPlay}>
-      {children}
       <nav aria-label="Transport" className="transport no-print">
         {open && (
           <div className="absolute inset-x-0 bottom-full border-t-[3px] border-ink bg-white px-3 py-3 md:hidden">
@@ -65,7 +64,7 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
               </ol>
             ) : (
               <ul className="space-y-1">
-                {[["/", "Home"], ["/studio", "Studio"], ["/sheet", "Phrase sheet"], ["/setup", "For therapists"], ["/how", "How it works"]].map(([h, l]) => (
+                {[["/", "Home"], ["/studio", "Studio"], ["/songbook", "Songbook"], ["/sheet", "Phrase sheet"], ["/setup", "For therapists"], ["/how", "How it works"]].map(([h, l]) => (
                   <li key={h}><Link href={h} aria-current={current(h)} className="flex min-h-11 items-center text-lg font-semibold underline-offset-4 hover:underline aria-[current=page]:underline">{l}</Link></li>
                 ))}
               </ul>
@@ -73,14 +72,14 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
           </div>
         )}
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-2 px-2 sm:gap-3 sm:px-4">
-          <Link href="/" aria-current={current("/")} className="flex h-11 shrink-0 items-center gap-2 px-1 font-semibold hover:underline" aria-label="Intone, home"><Logo size={30} /><span className="hidden lg:inline">Intone</span></Link>
+          <Link href="/" aria-current={current("/")} className="flex h-11 shrink-0 items-center gap-2 px-1 font-semibold hover:underline max-[359px]:hidden" aria-label="Intone, home"><Logo size={30} /><span className="hidden lg:inline">Intone</span></Link>
           {play ? (
             <button type="button" onClick={play.onPlay} disabled={play.disabled} aria-pressed={play.playing}
-              className="flex h-11 shrink-0 items-center gap-2 bg-ink px-4 font-semibold text-white hover:bg-black hover:underline disabled:bg-line disabled:text-muted">
+              className="flex h-11 shrink-0 items-center gap-2 bg-ink px-3 font-semibold sm:px-4 text-white hover:bg-black hover:underline disabled:bg-line disabled:text-muted">
               <PlayGlyph playing={play.playing} /><span className="sm:hidden">{play.playing ? "Stop" : "Play"}</span><span className="hidden sm:inline">{play.playing ? "Stop" : play.label}</span>
             </button>
           ) : (
-            <Link href="/studio" aria-current={current("/studio")} className="flex h-11 shrink-0 items-center gap-2 bg-ink px-4 font-semibold text-white hover:bg-black hover:underline"><PlayGlyph playing={false} /><span>Studio</span></Link>
+            <Link href="/studio" aria-current={current("/studio")} className="flex h-11 shrink-0 items-center gap-2 bg-ink px-3 font-semibold sm:px-4 text-white hover:bg-black hover:underline"><PlayGlyph playing={false} /><span>Studio</span></Link>
           )}
           <ol aria-label="Practice steps, from most help to none" className="hidden items-center gap-1 md:flex">
             {STEPS.map((s) => (
@@ -90,7 +89,7 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
           <button type="button" className="mark shrink-0 px-2 md:hidden" aria-expanded={open === "steps"} onClick={() => setOpen(open === "steps" ? null : "steps")}>Steps</button>
           <ul className="ml-auto flex items-center gap-1 sm:gap-2">
             {PAGES.map(([h, l], i) => (
-              <li key={h} className={i >= 1 ? "hidden md:block" : ""}>
+              <li key={h} className={i >= 1 ? "hidden md:block" : "max-[359px]:hidden"}>
                 <Link href={h} aria-current={current(h)} className="flex h-11 items-center px-1 font-semibold underline-offset-[6px] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px] sm:px-2">{l}</Link>
               </li>
             ))}
@@ -98,6 +97,7 @@ export function TransportProvider({ children }: { children: React.ReactNode }) {
           </ul>
         </div>
       </nav>
+      {children}
     </Ctx.Provider>
   );
 }
