@@ -10,6 +10,13 @@ export function audio(): AudioContext {
   return ctx;
 }
 
+const live = new Set<GainNode>();
+/** Silence every guide melody still sounding (the transport's Stop). */
+export function stopGuide() {
+  for (const g of live) { try { g.gain.cancelScheduledValues(0); g.gain.value = 0; g.disconnect(); } catch { /* already gone */ } }
+  live.clear();
+}
+
 /** Schedule the guide melody. Returns the context time it starts at. */
 export function playGuide(score: Score, base: number, o: { mode: "sing" | "hum"; volume: number; fadeAt?: number; startIn?: number; ticks?: boolean }): number {
   const c = audio();
@@ -22,6 +29,8 @@ export function playGuide(score: Score, base: number, o: { mode: "sing" | "hum";
     master.gain.linearRampToValueAtTime(0.0001, tf + 1.2);
   }
   master.connect(c.destination);
+  live.add(master);
+  window.setTimeout(() => live.delete(master), (t0 - c.currentTime + score.total + 1) * 1000);
   // vowel-like timbre: two detuned saws through formant filters ("ah"), or a soft hum
   const bus = c.createGain();
   if (o.mode === "sing") {
@@ -117,4 +126,11 @@ export function record(stream: MediaStream): Recorder {
       return { samples: out, sr: c.sampleRate };
     },
   };
+}
+
+/** Sound one syllable of a score at once: the note it is sung on, for its own length. Returns the context time it starts at. */
+export function playSyllable(score: Score, i: number, base: number, volume = 0.8): number {
+  const n = score.notes[i];
+  if (!n) return audio().currentTime;
+  return playGuide({ ...score, notes: [{ ...n, start: 0 }], total: n.dur }, base, { mode: "sing", volume, startIn: 0.02 });
 }

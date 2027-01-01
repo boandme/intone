@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
 /*
-  Intone design tokens: a sheet of music.
-  Type: Lexend for everything, set large. Lexend was drawn to ease reading, and many people with aphasia
-        also find reading hard.
+  Intone design tokens: the screen is the instrument.
+  The window is two sung bands. The upper field is the high note, the lower field the low note, edge to edge,
+  flat, with a hard seam between them (never a gradient). Syllables sit in the band they are sung in, set huge.
+  Reading pages are plain paper with the two fields as a thin edge.
+  Type: Lexend only (drawn to ease reading; many people with aphasia also find reading hard), syllables 72 to 160 px on desktop.
   Colour, each with one job:
-    ink      text, the singer's voice line, buttons
-    high     syllables on the high note (magenta)
-    low      syllables on the low note (navy)
-    tap      the taps (green), and "this went well"
-    warn     "check this" notes
-    staff    the five staff lines and rules
-  Sections are divided by a double bar line, not boxed in cards.
-  Spacing: Tailwind steps 1, 2, 3, 4, 5, 6, 8, 10, 12 only.
+    high   the high note: the deep rose field and every high syllable
+    low    the low note: the deep blue field and every low syllable
+    ink    reading text, the singer's voice line edge, the transport
+    paper  reading pages, the lit syllable
+    tap    a tap mark (white on the seam; green only on paper)
+    warn   "check this" notes
+  Motion: only what sound causes. A syllable lights while it is heard. Nothing moves under reduced motion.
+  Spacing: Tailwind steps 1, 2, 3, 4, 5, 6, 8, 10, 12, 16 only.
 */
 @theme {
   --color-ink: #16181d;
@@ -24,8 +26,10 @@
   --color-brand-dark: #000000;
   --color-brand-soft: #eef0f3;
   --color-high: #a3195b;
+  --color-high-deep: #7d1145;
   --color-high-soft: #fbe8f1;
   --color-low: #23408e;
+  --color-low-deep: #182e6b;
   --color-low-soft: #e7ecf8;
   --color-voice: #16181d;
   --color-good: #1b6e3f;
@@ -36,27 +40,65 @@
   --font-serif: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
 }
 
+:root { --transport: 64px; }
 html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+body { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; padding-bottom: var(--transport); }
 @layer base {
-  :focus-visible { outline: 3px solid var(--color-low); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; box-shadow: 0 0 0 6px #fff; }
   h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; }
 }
 .tabular { font-variant-numeric: tabular-nums; }
-/* A section on the sheet: a double bar line above, no box. */
-.card { background: #fff; border-top: 5px double var(--color-ink); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; border-radius: 999px; padding: .5rem 1.5rem; font-weight: 600; font-size: 1.0625rem; border: 2px solid transparent; }
+
+@layer components {
+/* Reading pages: paper with the two fields as a thin edge along the top. */
+.paper-edge { border-top: 8px solid var(--color-high); box-shadow: inset 0 8px 0 var(--color-low); padding-top: 8px; }
+/* A section on paper: a rule in the two note colours above it, no box. */
+.card { background: #fff; border-top: 3px solid var(--color-ink); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; border-radius: 4px; padding: .5rem 1.5rem; font-weight: 600; font-size: 1.0625rem; border: 2px solid transparent; }
 .btn:disabled { background: var(--color-brand-soft); color: var(--color-muted); border-color: var(--color-line); cursor: not-allowed; }
 .btn-primary { background: var(--color-ink); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: #000; text-decoration: underline; text-underline-offset: 4px; }
 .btn-ghost { background: #fff; border-color: var(--color-ink); color: var(--color-ink); }
 .btn-ghost:hover:not(:disabled) { background: var(--color-brand-soft); text-decoration: underline; text-underline-offset: 4px; }
-.chip { display: inline-flex; align-items: center; min-height: 36px; border-radius: 6px; padding: .1rem .65rem; font-size: 1rem; font-weight: 600; }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(27,110,63,.45); } 100% { box-shadow: 0 0 0 26px rgba(27,110,63,0); } }
+/* Buttons that sit on a field: white on rose or blue, filled white when they are the main action. */
+.btn-onfield { background: transparent; border-color: #fff; color: #fff; }
+.btn-onfield:hover:not(:disabled) { background: rgba(0,0,0,.22); text-decoration: underline; text-underline-offset: 4px; }
+.btn-white { background: #fff; color: var(--color-low); border-color: #fff; }
+.btn-white:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; box-shadow: inset 0 0 0 2px var(--color-low); }
+.chip { display: inline-flex; align-items: center; min-height: 44px; border-radius: 4px; padding: .1rem .75rem; font-size: 1rem; font-weight: 600; }
+
+/* The two sung bands. Syllable size is set in container units from the fitted label size (--fs, in thousandths of the width). */
+.bands { position: relative; container-type: inline-size; overflow: hidden; isolation: isolate; }
+.band { position: absolute; left: 0; right: 0; }
+.band-high { top: 0; height: 50%; background: var(--color-high); }
+.band-low { bottom: 0; height: 50%; background: var(--color-low); }
+.syl { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #fff; line-height: 1; font-size: min(var(--max, 160px), calc(var(--fs) * 0.1cqw)); padding: .06em .12em .12em; border-radius: .08em; letter-spacing: -0.01em; }
+.syl-high { font-weight: 700; }
+.syl-low { font-weight: 400; }
+button.syl { cursor: pointer; touch-action: manipulation; min-height: 44px; min-width: 44px; }
+button.syl:hover { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+.syl[data-on="true"] { background: #fff; }
+.syl-high[data-on="true"] { color: var(--color-high); }
+.syl-low[data-on="true"] { color: var(--color-low); }
+.syl[data-mark="ok"] { box-shadow: inset 0 -.09em 0 #fff; }
+.syl[data-mark="miss"] { outline: .05em dashed #fff; outline-offset: .02em; }
+.syl:focus-visible { outline: 4px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 8px var(--color-ink); }
+
+/* The transport: a player's control strip along the bottom edge. */
+.transport { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--transport); background: #fff; border-top: 3px solid var(--color-ink); }
+.mark { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border: 2px solid var(--color-ink); font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.mark:hover { background: var(--color-brand-soft); text-decoration: underline; text-underline-offset: 3px; }
+.mark[aria-current="step"], .mark[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+
+}
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.6); } 100% { box-shadow: 0 0 0 26px rgba(255,255,255,0); } }
 .pulse { animation: pulse-ring .5s ease-out; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } * { transition: none !important; } }
 @media print {
-  header, footer, .no-print { display: none !important; }
-  body { background: #fff; font-size: 11pt; }
+  header, footer, .transport, .no-print { display: none !important; }
+  body { background: #fff; font-size: 11pt; padding-bottom: 0; }
+  .paper-edge { border-top: 0; box-shadow: none; padding-top: 0; }
   .card { break-inside: avoid; }
 }

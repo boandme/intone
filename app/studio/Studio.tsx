@@ -94,6 +94,13 @@ export default function Studio() {
         setPlanNote(`Loaded ${p.phrases.length} phrase${p.phrases.length === 1 ? "" : "s"}${p.name ? ` for ${p.name}` : ""} from your therapist's link.`);
       } else setPlanNote("That practice link could not be read. Your saved phrases are shown instead.");
     }
+    // a rehearsal mark on the transport opens the studio at that step
+    const want = params.get("step");
+    if (want && STEPS.some((x) => x.id === want) && want !== s.settings.step) {
+      s = { ...s, settings: { ...s.settings, step: want as StepId } };
+      save(s);
+      window.dispatchEvent(new Event("intone:step"));
+    }
     setSt(s);
     setPhraseId(params.get("phrase") ?? s.phrases[0]?.id ?? "");
   }, [params]);
@@ -345,7 +352,7 @@ export default function Studio() {
   if (!st || !settings) return <div className="mx-auto max-w-6xl px-4 py-16 text-muted">Loading your studio...</div>;
 
   const move = phase === "result" && result ? nextMove({ ...result.attempt, missed: noteMarks(result.attempt).filter((m) => m === false).length }, result.step, { pitchFeedback: settings.pitchFeedback, sps: settings.sps }) : null;
-  const setStep = (id: StepId) => { update((x) => ({ ...x, settings: { ...x.settings, step: id } })); setResult(null); setPhase("idle"); };
+  const setStep = (id: StepId) => { update((x) => ({ ...x, settings: { ...x.settings, step: id } })); setResult(null); setPhase("idle"); window.setTimeout(() => window.dispatchEvent(new Event("intone:step")), 0); };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">

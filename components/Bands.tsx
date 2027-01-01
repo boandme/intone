@@ -1,0 +1,84 @@
+"use client";
+import type { Note } from "@/lib/compose";
+import { labelLayout, labelX, type RibbonPoint } from "@/lib/ribbon";
+import { bandX, bandY, BAND_PAD } from "@/lib/bands";
+
+type Props = {
+  notes: Note[]; total: number; interval?: number;
+  /** the syllable being heard now: it lights */
+  active?: number;
+  points?: RibbonPoint[]; taps?: number[]; statuses?: (boolean | null)[]; playhead?: number | null;
+  /** touch a syllable to hear it */
+  onSyllable?: (i: number) => void;
+  /** fitted label size asked for, in thousandths of the width; capped by maxPx */
+  wanted?: number; maxPx?: number | string; minLabel?: number;
+  /** where the syllable rows sit, in percent of the height: the middle of each field unless text shares the field */
+  highAt?: number; lowAt?: number; rowGap?: number;
+  /** how far below the syllable's middle its note line runs (percent of the height), so the voice underlines the words instead of striking them out */
+  lineBelow?: number;
+  className?: string; style?: React.CSSProperties;
+  /** what the drawing shows, for screen readers */
+  title?: string;
+  children?: React.ReactNode;
+};
+
+/**
+ * The phrase as two sung bands: the upper field is the high note, the lower field the low note, edge to edge.
+ * Each syllable is set huge in the band it is sung in, at the time it is sung. The singer's voice is drawn
+ * across the full width over the bands, taps are marks on the seam.
+ */
+export function Bands({ notes, total, interval = 3, active = -1, points, taps, statuses, playhead = null, onSyllable, wanted = 240, maxPx = 160, minLabel = 0, highAt = 25, lowAt = 75, rowGap = 11, lineBelow = 9, className = "", style, title, children }: Props) {
+  const { fs, rows } = labelLayout(notes, total, wanted, minLabel, 1000, BAND_PAD);
+  const segs: string[] = [];
+  let cur = "";
+  const sm = smooth(points ?? []);
+  for (const p of sm) {
+    if (p.st === null) { if (cur) segs.push(cur); cur = ""; continue; }
+    cur += `${cur ? "L" : "M"}${bandX(p.t, total).toFixed(1)},${bandY(p.st, interval, (highAt + lineBelow) * 10, (lowAt + lineBelow) * 10).toFixed(1)} `;
+  }
+  if (cur) segs.push(cur);
+  const words = notes.map((n) => `${n.text} (${n.high ? "high" : "low"})`).join(", ");
+  const Tag = onSyllable ? "button" : "span";
+  return (
+    <div className={`bands ${className}`} style={style} role="group" aria-label={title ?? `The melody: ${words}`}>
+      <div className="band band-high" aria-hidden="true" />
+      <div className="band band-low" aria-hidden="true" />
+      {notes.map((n, k) => {
+        const mid = labelX(bandX(n.start + n.dur / 2, total), (n.text.length * (n.high ? 0.7 : 0.64) * fs) / 2 + 6) / 10;
+        const row = rows === 2 ? (k % 2 === 0 ? -1 : 1) : 0;
+        const top = (n.high ? highAt : lowAt) + row * rowGap;
+        const mark = statuses?.[k] === true ? "ok" : statuses?.[k] === false ? "miss" : undefined;
+        return (
+          <Tag key={k} className={`syl ${n.high ? "syl-high" : "syl-low"}`} data-on={k === active} data-mark={mark}
+            style={{ left: `${mid}%`, top: `${top}%`, ["--fs" as string]: fs, ["--max" as string]: typeof maxPx === "number" ? `${maxPx}px` : maxPx }}
+            {...(onSyllable ? { type: "button", onClick: () => onSyllable(k), "aria-label": `${n.text}, ${n.high ? "high" : "low"} note${mark ? (mark === "ok" ? ", reached" : ", missed") : ""}. Hear it.` } : {})}>
+            {n.text}
+            {!onSyllable && <span className="sr-only">, {n.high ? "high" : "low"} note{mark ? (mark === "ok" ? ", reached" : ", missed") : ""}</span>}
+          </Tag>
+        );
+      })}
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+        {(taps ?? []).map((t, k) => (
+          <g key={`t${k}`}>
+            <line x1={bandX(t, total)} x2={bandX(t, total)} y1={475} y2={525} stroke="#16181d" strokeWidth={11} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+            <line x1={bandX(t, total)} x2={bandX(t, total)} y1={475} y2={525} stroke="#fff" strokeWidth={5} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+          </g>
+        ))}
+        {segs.map((d, k) => <path key={`e${k}`} d={d} fill="none" stroke="#16181d" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
+        {segs.map((d, k) => <path key={`v${k}`} d={d} fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
+        {playhead !== null && <line x1={bandX(playhead, total)} x2={bandX(playhead, total)} y1={0} y2={1000} stroke="#fff" strokeWidth={2} strokeDasharray="8 8" vectorEffect="non-scaling-stroke" />}
+      </svg>
+      {children}
+    </div>
+  );
+}
+
+/** A short running average over the voice, so vibrato does not read as a wrong note at this scale. Gaps stay gaps. */
+function smooth(pts: RibbonPoint[], r = 3): RibbonPoint[] {
+  return pts.map((p, i) => {
+    if (p.st === null) return p;
+    let sum = 0, n = 0;
+    for (let j = Math.max(0, i - r); j <= Math.min(pts.length - 1, i + r); j++) { const v = pts[j].st; if (v !== null) { sum += v; n++; } }
+    return { t: p.t, st: sum / n };
+  });
+}
