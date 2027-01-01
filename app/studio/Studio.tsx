@@ -1,4 +1,6 @@
 "use client";
+import { Strip } from "@/components/Strip";
+import { stripColumns, type StripColumn } from "@/lib/strip";
 import { apiFetch } from "@/lib/api-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -121,6 +123,20 @@ export default function Studio() {
       .catch(() => alive && setComposeErr("Could not reach the composer. Check your connection and try again."));
     return () => { alive = false; };
   }, [phrase?.text, phrase?.high?.join(","), settings?.sps]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // every phrase in the list is drawn as a small strip of its own melody
+  const [outlines, setOutlines] = useState<Record<string, StripColumn[]>>({});
+  const outlineKey = (p: Phrase) => `${p.text}|${p.high?.join(",") ?? ""}|${settings?.sps ?? 1}`;
+  useEffect(() => {
+    if (!st || !settings) return;
+    let alive = true;
+    const missing = st.phrases.filter((p) => !outlines[outlineKey(p)]);
+    if (!missing.length) return;
+    Promise.all(missing.map((p) => apiFetch("/api/compose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: p.text, sps: settings.sps, high: p.high }) })
+      .then((r) => r.json()).then((j) => [outlineKey(p), j.score ? stripColumns(j.score.notes) : null] as const).catch(() => [outlineKey(p), null] as const)))
+      .then((rows) => { if (alive) setOutlines((o) => ({ ...o, ...Object.fromEntries(rows.filter((r): r is readonly [string, StripColumn[]] => r[1] !== null)) })); });
+    return () => { alive = false; };
+  }, [st?.phrases, settings?.sps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const clearTimers = () => { timers.current.forEach((t) => clearTimeout(t)); timers.current = []; cancelAnimationFrame(rafRef.current); };
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); };
@@ -496,13 +512,16 @@ export default function Studio() {
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <section className="card min-w-0 pt-4" aria-labelledby="ph-h">
           <h2 id="ph-h" className="text-2xl font-semibold">{st.name ? `${st.name}'s phrases` : "Phrases"}</h2>
-          <ul className="mt-3 space-y-2" aria-label="Choose a phrase">
+          <ul className="mt-3 space-y-4" aria-label="Choose a phrase">
             {st.phrases.map((p) => (
               <li key={p.id} className="flex items-center gap-2">
                 <button aria-pressed={p.id === phrase?.id} disabled={busy}
                   onClick={() => { setPhraseId(p.id); setResult(null); setPhase("idle"); }}
-                  className={`min-h-14 min-w-0 flex-1 [overflow-wrap:anywhere] border-2 px-5 py-2 text-left text-lg ${p.id === phrase?.id ? "border-ink border-t-[10px] border-t-high bg-low font-semibold text-white" : "border-line bg-white hover:border-ink hover:underline"}`}>
-                  {p.text}
+                  aria-label={p.text}
+                  className={`group min-h-14 min-w-0 flex-1 text-left ${p.id === phrase?.id ? "outline-[3px] outline-offset-2 outline-ink [outline-style:solid]" : "hover:underline"}`}>
+                  <span className={`block px-1 pb-1 text-lg [overflow-wrap:anywhere] ${p.id === phrase?.id ? "font-semibold" : ""}`}>{p.text}{p.id === phrase?.id && <span className="ml-2 text-[15px] font-normal text-muted">singing now</span>}</span>
+                  {outlines[outlineKey(p)] ? <Strip cols={outlines[outlineKey(p)]} soft={p.id !== phrase?.id} />
+                    : <span aria-hidden="true" className={`flex min-h-[4.5rem] ${p.id === phrase?.id ? "bg-low" : "bg-low-soft"}`} />}
                 </button>
                 {st.phrases.length > 1 && (
                   <button aria-label={`Remove ${p.text}`} disabled={busy} className="h-11 w-11 rounded text-xl text-muted hover:bg-high-soft hover:text-high"
@@ -551,13 +570,10 @@ export default function Studio() {
             {composed && (
               <div>
                 <p className="font-semibold">High and low notes</p>
-                <p className="text-[15px] text-muted">Tap a syllable to move it to the other note.</p>
-                <div className="mt-2 flex flex-wrap gap-2" data-notes>
-                  {composed.syllables.map((s, i) => (
-                    <button key={i} type="button" disabled={busy} onClick={() => toggleHigh(i)}
-                      className={`chip max-w-full border-2 border-ink text-white [overflow-wrap:anywhere] hover:underline ${s.high ? "bg-high" : "bg-low"}`}>{s.text}{" "}<span className="ml-1 text-sm font-normal">{s.high ? "high" : "low"}</span><span className="sr-only"> note. Switch to {s.high ? "low" : "high"}.</span></button>
-                  ))}
-                  {phrase?.high && <button className="text-[15px] font-semibold underline" onClick={() => update((s) => ({ ...s, phrases: s.phrases.map((p) => (p.id === phrase.id ? { ...p, high: undefined } : p)) }))}>Reset to natural stress</button>}
+                <p className="text-[15px] text-muted">Rose above is the high note, blue below the low note. Tap a syllable to move it to the other note.</p>
+                <div className="mt-2" data-notes>
+                  <Strip size="lg" cols={stripColumns(composed.score.notes)} onColumn={toggleHigh} disabled={busy} />
+                  {phrase?.high && <button className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold underline" onClick={() => update((s) => ({ ...s, phrases: s.phrases.map((p) => (p.id === phrase.id ? { ...p, high: undefined } : p)) }))}>Reset to natural stress</button>}
                 </div>
                 {guessed.length > 0 && <p className="mt-2 bg-warn-soft [overflow-wrap:anywhere] px-3 py-2 text-[15px] text-warn">I guessed the stress for {guessed.map((w) => `“${w.text}”`).join(", ")} from its spelling. Say it aloud and tap a syllable if the high note is in the wrong place.</p>}
               </div>

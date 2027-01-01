@@ -21,3 +21,16 @@ describe("sung bands", () => {
     expect(bandX(2, 4)).toBe(500);
   });
 });
+
+import { stripColumns, stripWords } from "@/lib/strip";
+describe("phrase strips", () => {
+  it("gives each syllable a column as wide as it is long in time, in its band", () => {
+    const cols = stripColumns([{ text: "Good", high: true, dur: 1 }, { text: "mor", high: true, dur: 1 }, { text: "ning", high: false, dur: 1.6 }]);
+    expect(cols.map((c) => c.grow)).toEqual([1, 1, 1.6]);
+    expect(stripWords(cols)).toBe("Good (high), mor (high), ning (low)");
+  });
+  it("copes with an empty phrase and zero lengths", () => {
+    expect(stripColumns([])).toEqual([]);
+    expect(stripColumns([{ text: "a", high: false, dur: 0 }])[0].grow).toBe(1);
+  });
+});
