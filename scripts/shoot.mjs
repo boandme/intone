@@ -93,7 +93,12 @@ await session(`${wavDir}/gm.wav`, async (page) => {
   await page.click('button[aria-label^="Step 2"]');
   await page.getByRole("button", { name: "one with a mistake" }).click();
   await page.getByRole("button", { name: "Try again" }).first().waitFor({ timeout: 40000 });
-  await page.evaluate(() => { const h = document.querySelector("main h1"); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 70); document.activeElement?.blur(); });
+  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur(); });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${outDir}/10-example-mistake.png` });
 });
+await session(`${wavDir}/gm.wav`, async (page) => {
+  await page.goto(URL);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${outDir}/11-mobile-home.png` });
+}, { width: 390, height: 844 });
